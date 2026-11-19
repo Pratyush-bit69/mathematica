@@ -1,260 +1,271 @@
-# MATHEMATICA — The Unabridged Four-Volume Mathematical Treatise
+<div align="center">
 
-**Live:** <https://pratyush-bit69.github.io/mathematica/>
-**Source:** <https://github.com/Pratyush-bit69/mathematica> (private)
+<br />
 
-A complete, self-contained mathematics website built from
-`Unabridged_Mathematics_Treatise_Complete.pdf` (280 pages, typeset in LaTeX).
+<h1>&Sigma;&nbsp;&nbsp;M A T H E M A T I C A</h1>
 
-The treatise is not merely republished — every glyph of every formula is
-**reconstructed into real LaTeX from the PDF's own geometry** and re-rendered
-with KaTeX, so every expression is live, selectable and copy-pasteable.
+<p>
+  <em>The Complete Five-Volume Mathematical Treatise — Interactive Monograph, 8-Instrument Lab &amp; Stage 1–8 Video Curriculum</em>
+</p>
+
+<p>
+  <strong>From axiomatic set theory, number theory &amp; real calculus to complex &amp; functional analysis, Lie groups, Transformers, and quantitative finance.</strong>
+</p>
+
+<p>
+  <a href="https://pratyush-bit69.github.io/mathematica/"><img src="https://img.shields.io/badge/Live_Site-Read_Now-14161c?style=for-the-badge" alt="Live Site" /></a>
+  <img src="https://img.shields.io/badge/Volumes_I%E2%80%93V-30_Chapters-b33224?style=for-the-badge" alt="5 Volumes 30 Chapters" />
+  <img src="https://img.shields.io/badge/KaTeX_Parsed-9%2C076%2F9%2C076_(100%25)-1d6b59?style=for-the-badge" alt="KaTeX 100%" />
+  <img src="https://img.shields.io/badge/Playwright_E2E-111%2F111_Passing-1b4d7e?style=for-the-badge" alt="E2E Passing" />
+  <img src="https://img.shields.io/badge/Runtime-100%25_Offline_Static-5d6473?style=for-the-badge" alt="Offline Static" />
+  <a href="https://www.buymeachai.in/pratyush"><img src="https://img.shields.io/badge/Support-Buy_Pratyush_a_Chai-8f6315?style=for-the-badge" alt="Buy Pratyush a Chai" /></a>
+</p>
+
+<br />
+
+<a href="https://pratyush-bit69.github.io/mathematica/">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/img/readme/hero-dark.png" />
+    <source media="(prefers-color-scheme: light)" srcset="assets/img/readme/hero-light.png" />
+    <img src="assets/img/readme/hero-light.png" alt="MATHEMATICA — Archival Folio & Obsidian Atelier Frontispiece with Live Specimen Plate" width="100%" />
+  </picture>
+</a>
+
+<br />
+
+<sub><em>Adaptive preview: renders in <strong>Archival Folio</strong> (warm cotton-rag vellum) on light GitHub and <strong>Obsidian Atelier</strong> (warm charcoal) on dark GitHub.</em></sub>
+
+</div>
+
+<br />
 
 ---
 
-## What's here
+## At a Glance
 
-| File | What it is |
+| Volumes | Chapters | Sections | Formal Proofs | Visual Plates | Worked Solutions | Curated Videos | KaTeX Fidelity |
+|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| **5** | **30** | **121** | **29** | **16** | **808** | **149** | **100.00%** |
+
+Every concept is built from first principles without prerequisites. Every formula is **live, selectable, copy-pasteable KaTeX** — reconstructed directly from PDF glyph geometry for Volumes I–IV and authored from first principles for Volume V. Zero external CDNs, zero runtime servers, zero plotting libraries.
+
+---
+
+## Inside the Experience
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <strong>Treatise Reader · Proof-Driven Monograph</strong><br />
+      <a href="https://pratyush-bit69.github.io/mathematica/reader.html#ch14">
+        <img src="assets/img/readme/reader-preview.png" alt="Treatise Reader — Chapter 14 with Figure 5 and live KaTeX" />
+      </a>
+      <sub>Chapter motivation boxes, Plain-English Symbol Decoders, click-to-zoom visual plates, 74 difficulty tiers, folded step-by-step solutions, chapter filters, <code>A−/A+</code> reading scale, and reading-progress tracking.</sub>
+    </td>
+    <td width="50%" valign="top">
+      <strong>The Math Lab · 8 Live Instruments</strong><br />
+      <a href="https://pratyush-bit69.github.io/mathematica/lab.html">
+        <img src="assets/img/readme/lab-preview.png" alt="Math Lab — Rosenbrock Gradient Descent with Marching-Squares Contours" />
+      </a>
+      <sub>Built 100% from scratch in plain JavaScript: symbolic differentiation, true Simpson parabolas, Marching-Squares Rosenbrock contours (SGD vs. Momentum vs. Adam), Black–Scholes Greeks, Fourier epicycles, and Antithetic GBM Monte Carlo.</sub>
+    </td>
+  </tr>
+</table>
+
+---
+
+## Complete Five-Volume Syllabus
+
+| Vol. | Title | Chapters | Focus & Core Pillars |
+|:---:|---|:---:|---|
+| **I** | **Foundations of Pure & Linear Algebra** | `Ch. 1–4` | Axiomatic Set Theory, Complex Numbers & Wavy-Curve Inequalities, Induction & Combinatorics, Matrices & Cayley–Hamilton |
+| **II** | **Analytic Geometry & Calculus** | `Ch. 5–7` | Lines, Circles & Conics, Limits & Differential Calculus, Riemann Integration, Areas & First-Order ODEs |
+| **III** | **Trigonometry, Vectors & Probability** | `Ch. 8–10` | Complete Trig & Inverse Trig, 3D Vector Geometry & Linear Programming, Statistics, Bayes' Theorem & Foundational Probability |
+| **IV** | **Graduate AI, Machine Learning & Quantitative Finance** | `Ch. 11–22` | Fenchel Duality & LSE, Reverse-Mode Autodiff, Fourier, SVD & Matrix Calculus, Information Theory, KKT & AdamW, Itô Calculus & Black–Scholes, Crank–Nicolson & Monte Carlo, Transformers & FlashAttention, RLHF/PPO & Almgren–Chriss, Merton Jumps, Heston & Dupire, plus the **30-Problem Grand Synthesis Final Exam** |
+| **V** | **Pure Mathematics, Discrete Structures, Geometry & Time Series** | `Ch. 23–30` | Number Theory & Cryptography (RSA/ECC), Abstract Algebra & Galois Theory, Spectral Graph Theory & Max-Flow Min-Cut, Real & Functional Analysis (Banach/Hilbert/RKHS), Complex Analysis & Residues, Topology, Manifolds & Lie Groups ($SO(3)$), PDEs & Game Theory (Minimax/GANs/Kyle), Financial Time Series (ARMA/GARCH/Kalman/S4) |
+
+<details>
+<summary><strong>Expand full 30-chapter table of contents</strong></summary>
+
+<br />
+
+- **Volume I — Foundations of Pure & Linear Algebra**
+  1. Sets, Relations & Functions
+  2. Complex Numbers, Quadratics & Inequalities
+  3. Induction, Combinatorics, Binomial Theorem & Series
+  4. Matrices & Determinants
+- **Volume II — Analytic Geometry & Calculus**
+  5. 2D Coordinate Geometry: Lines, Circles & Conics
+  6. Differential Calculus & Applications of Derivatives
+  7. Integral Calculus, Areas & Differential Equations
+- **Volume III — Trigonometry, Vectors & Probability**
+  8. Complete Trigonometry & Inverse Trig *(+ Figure 1)*
+  9. Vectors, 3D Geometry & Linear Programming
+  10. Descriptive Statistics & Foundational Probability
+- **Volume IV — Graduate AI, Machine Learning & Quantitative Finance**
+  11. Algebraic Foundations, Convexity & Complex Numbers *(+ Figure 2)*
+  12. Single-Variable, Multivariable & Vector Calculus *(+ Figure 3)*
+  13. Trigonometry From Zero to Complete Mastery *(+ Figure 4)*
+  14. Linear Algebra, Spectral Theory, SVD & Matrix Calculus *(+ Figure 5)*
+  15. Probability, Statistics, Markov Chains & Information Theory *(+ Figure 6)*
+  16. Convex Optimization, Learning Theory & Portfolio Math *(+ Figure 7)*
+  17. Stochastic Calculus, Brownian Motion & Black–Scholes–Merton *(+ Figure 8)*
+  18. Numerical Analysis, PDE Grids & Monte Carlo *(+ Figure 9)*
+  19. Deep Learning & Transformer Mathematical Architecture *(+ Figure 10)*
+  20. Reinforcement Learning, Stochastic Control & Execution *(+ Figure 11)*
+  21. Advanced PhD Quant Finance: Jumps, Heston & Yield Curves *(+ Figure 12)*
+  22. The Grand Synthesis & 30-Problem Graded Final Examination *(+ Master Rosetta Stone)*
+- **Volume V — Pure Mathematics, Discrete Structures, Geometry & Time Series**
+  23. Number Theory, Modular Arithmetic & Cryptography
+  24. Abstract Algebra: Groups, Rings, Fields & Galois Theory
+  25. Graph Theory, Network Flows & Discrete Structures *(+ Figure 13)*
+  26. Real Analysis, Metric Spaces & Functional Analysis
+  27. Complex Analysis, Contour Integration & Conformal Mapping *(+ Figure 14)*
+  28. Topology, Differential Geometry & Lie Groups *(+ Figure 15)*
+  29. Partial Differential Equations & Game Theory
+  30. Financial Time Series, State-Space Models & Kalman Filtering *(+ Figure 16)*
+
+</details>
+
+---
+
+## Sixteen Full-Resolution Visual Plates
+
+All 12 original multi-panel figures from the source treatise plus 4 matching Volume V plates are embedded inline and inspectable via a full-screen lightbox:
+
+<p align="center">
+  <img src="assets/img/figures/fig-05-ch14.png" alt="Figure 5 — SVD Unit-Circle Stretching, LoRA Rank Decay & PSD Correlation Matrix" width="96%" />
+  <br />
+  <sub><em>Figure 5 (Ch. 14): SVD unit-circle deformation, singular-value LoRA rank cutoff, and PSD asset correlation matrix.</em></sub>
+</p>
+
+<p align="center">
+  <img src="assets/img/figures/fig-16-ch30.png" alt="Figure 16 — GARCH(1,1) Volatility Clustering, ACF Decay & Recursive Kalman Filtering" width="96%" />
+  <br />
+  <sub><em>Figure 16 (Ch. 30): GARCH(1,1) volatility clustering, stationary vs. unit-root ACF decay, and recursive 1D Kalman state filtering.</em></sub>
+</p>
+
+---
+
+## Companion Pages
+
+| Page | Description |
 |---|---|
-| `index.html` | Landing page — frontispiece with live 4-specimen mathematical plate, four-volume arc, 12-plate visual gallery, 22-chapter ledger, live specimen |
-| `reader.html` | The treatise reader — 22 chapters, 10 motivation boxes, 12 symbol decoder & Rosetta Stone tables, all 12 high-res visual plates with lightbox, 74 difficulty tiers, 21 proofs, 720 folded solutions, chapter filters & font scaling |
-| `lab.html` | **The Math Lab** — eight working interactive instruments computed live in the browser |
-| `curriculum.html` | **Part II: Stage 1–8 Video Curriculum** — 50 subtopics, 149 exact YouTube lecture & practice watch links, progress tracking, and Stage 8 Cross-Domain Synthesis |
-| `glossary.html` | KaTeX-typeset glossary of 87 concepts, 43 copyable formulas, and the complete 21-theorem index |
-| `assets/data/treatise.js` | The complete reconstructed treatise (generated via `build/build.py` + `build/enhancements.py`) |
-| `assets/data/curriculum.js` | Part II Stage 1–8 Video Curriculum & Synthesis dataset (generated via `build/build_curriculum.py`) |
-| `assets/data/glossary.js` | Curated KaTeX glossary (87 concepts) + categorized formula sheet (43 identities) |
-| `assets/img/figures/` | All 12 full-resolution multi-panel analytical figures extracted from the source PDF |
-| `assets/css/main.css` | The "Archival Folio" (Fine Press Paper) & "Obsidian Atelier" (Dark) design system |
-| `assets/js/` | app (theme/search/lightbox) · hero-plate · reader · home · lab · curriculum · glossary · expr |
-| `assets/katex/` | Vendored KaTeX 0.16.11 (works offline) |
-| `assets/fonts/` | Vendored Newsreader, Inter, JetBrains Mono (latin subsets) |
-| `build/` | PDF → LaTeX reconstruction, enhancements, curriculum parser, KaTeX validator & E2E tests |
+| [`index.html`](index.html) | Editorial frontispiece with live **4-specimen interactive canvas** (Fourier Epicycles, Complex Roots of Unity, Spectral SVD, Stochastic GBM), 5-volume folio grid, 16-plate visual gallery, and 30-chapter ledger. |
+| [`reader.html`](reader.html) | Full 30-chapter treatise reader with motivation boxes, Symbol Decoder tables, inline zoomable figures, 74 difficulty tiers, folded solutions/proofs, chapter filters, `A−/A+` typography scaling, and paired video links. |
+| [`lab.html`](lab.html) | **The Math Lab** — 8 interactive instruments written from scratch in pure JavaScript (zero external plotting libraries). |
+| [`curriculum.html`](curriculum.html) | **Part II: Stage 1–8 Video Curriculum** — 7 progressive stages, 50 granular subtopics, **149 exact YouTube lecture & practice links**, persistent mastery checkboxes, chapter cross-links, and the **Stage 8 Cross-Domain Synthesis** (AI/ML vs. Quant Finance). |
+| [`glossary.html`](glossary.html) | KaTeX-typeset dictionary of **112 concepts**, a **58-identity copyable LaTeX formula sheet**, and the direct-jump **29-theorem proof index**. |
 
-Everything is static: no server, no CDN, no network at runtime. Open
-`index.html` straight from disk and it works.
+### The 8 Math Lab Instruments
 
----
-
-## The reconstruction pipeline
-
-The source PDF has no LaTeX source available, so the mathematics is
-recovered from the page description itself.
-
-```
-build/
-  pdfxml.py        parse pdftohtml -xml  →  positioned text items + global font table
-  extract.py       words → roles → lines → math AST (fractions, scripts,
-                   radicals, limits, matrices, accents, big operators)
-  mathast.py       the AST and its two serializers (LaTeX and HTML/Unicode)
-  docbuild.py      blocks: paragraphs, bullets, displays, theorems,
-                   worked examples, graded problems, proofs, solutions
-  build.py         driver → assets/data/treatise.js
-  fonts.py         vendor Google Fonts locally
-  validate_tex.js  parse every generated formula with KaTeX
-  e2e.py           Playwright end-to-end test of the whole site
-```
-
-### How the mathematics is recovered
-
-* **Font roles.** `pdftohtml` reports the font of every glyph run. Computer
-  Modern (`CMSY10`, `CMEX10`, `CMR10`, `CMMI10`), Palatino Math, and the
-  blackboard-bold subset are mapped to math roles; Palatino text is prose.
-* **Script detection.** Superscripts and subscripts are glyph runs roughly
-  25 % smaller and vertically offset from their base; they are attached to
-  the nearest base glyph.
-* **Fractions.** A numerator and denominator are two stacked script groups
-  whose centres agree. A gap of 10–34 px separates a real fraction from a
-  superscript/subscript pair on one base.
-* **Radicals.** The `√` glyph anchors the radicand, which is delimited by a
-  balanced parenthesis group or by the extent of the overline rule.
-* **Accents.** `ˆ ˜ ¯ ˙ ¨` are bound to the symbol they sit above and
-  re-emitted as `\hat{}`, `\tilde{}`, `\bar{}`, `\dot{}`, `\ddot{}`.
-* **Big operators.** `∑ ∏ ∫` pick up their upper and lower limits from the
-  script rows directly above and below.
-* **Matrices.** A grid of base-sized runs with consistent column positions is
-  re-emitted as a `bmatrix`.
-* **Negations.** The slash LaTeX draws over `=` and `∈` is folded back into
-  `≠` and `∉`.
-
-The result is validated by parsing **every** generated formula with KaTeX:
-
-```
-$ node build/validate_tex.js
-total math spans: 7643
-parsed cleanly  : 7643 (100.00%)
-```
-
-### Fidelity against the source's own statistics
-
-| Claim / Scope | Covered |
-|---|---|
-| 5 Volumes (Foundations → AI/ML & Quant Finance → Pure Math, Geometry & Time Series) | 5 ✓ |
-| 30 Chapters · 121 Sections | 30 / 121 ✓ |
-| 29 Formal Theorem–Proof Blocks | 29 ✓ |
-| 16 Multi-Panel Visual Figures | 16 ✓ |
-| 30 Chapter Openers (Motivation Boxes + Symbol Decoders + Master Rosetta Stone) | 30 ✓ |
-| 139 Worked Examples + 669 Graded/Exam Problems = 808 Worked Solutions | **808** ✓ |
-| Part II: Stage 1–8 Video Curriculum (50 Subtopics, 149 Exact YouTube Links) | **149** ✓ |
-| Glossary & Formula Sheet (112 KaTeX Concepts · 58 Copyable Identities) | **112 / 58** ✓ |
+| # | Instrument | Capabilities |
+|---:|---|---|
+| 1 | **Function Plotter** | Recursive-descent parser + symbolic differentiator (`assets/js/expr.js`), live $f(x)$, $f'(x)$, draggable tangency point $x_0$, signed area, and Simpson integral. |
+| 2 | **Riemann & Quadrature** | Left, Right, Midpoint, true geometric Trapezoid polygons, and true parabolic Simpson arcs with live error tracking. |
+| 3 | **Gradient Descent** | Marching-Squares contour lines on Anisotropic Bowl, Saddle, and Rosenbrock valley comparing **SGD**, **Momentum**, and **Adam** with click-to-place starts. |
+| 4 | **Black–Scholes** | European Call/Put pricing, expiry payoff, live $\Delta, \Gamma, \mathcal{V}, \Theta$ Greeks, and live put–call parity verification. |
+| 5 | **Probability & CLT** | Live sampler for 5 distributions (including Cauchy where CLT breaks!), histogram vs. exact PDF, and sample-mean convergence inset. |
+| 6 | **Linear Algebra & SVD** | Live $2\times 2$ matrix action on the lattice and unit circle showing exact SVD principal axes ($\sigma_1 u_1, \sigma_2 u_2$), eigenvalues, $\det$, $\operatorname{tr}$, and condition number $\kappa$. |
+| 7 | **Fourier Harmonics** | Animated epicycle synthesis of Square, Sawtooth, and Triangle waves with harmonic amplitude spectrum $|c_k|$, Gibbs' $8.95\%$ overshoot, and Parseval $L^2$ energy capture. |
+| 8 | **Stochastic GBM** | Multi-path Geometric Brownian Motion fan + terminal lognormal histogram with **Antithetic Variates** $(Z, -Z)$ Monte Carlo pricing benchmarked live against exact Black–Scholes. |
 
 ---
 
-## The Math Lab
-
-Eight instruments, all written from scratch in plain JavaScript — no plotting
-library, no symbolic-algebra package.
-
-| Instrument | What it does |
-|---|---|
-| **Function plotter** | Parses arbitrary expressions, differentiates symbolically, plots $f(x)$, $f'(x)$, draggable tangency point $x_0$, signed area, and Simpson integral. |
-| **Riemann & Quadrature** | Left, right, midpoint, trapezoid (true polygons) and Simpson (true parabolic arcs) rules with live convergence error. |
-| **Gradient descent** | Marching-Squares contour-traced loss surfaces (Anisotropic Bowl, Saddle, Rosenbrock) comparing SGD, Momentum, and Adam with click-to-place start points. |
-| **Black–Scholes** | European Call & Put pricing, expiry payoff, live Δ/Γ/Vega/Theta Greeks, and put–call parity verification. |
-| **Probability & CLT** | Sampler for five distributions (including Cauchy where CLT breaks!), histogram against exact density, and live sample-mean convergence inset. |
-| **Linear algebra & SVD** | Live 2×2 matrix action on the lattice and unit circle with exact SVD principal axes ($\sigma_1 u_1, \sigma_2 u_2$), eigenvalues, condition number $\kappa$, and presets. |
-| **Fourier harmonics** | Animated epicycle synthesis of Square, Sawtooth, and Triangle waves with harmonic amplitude spectrum $|c_k|$, Gibbs overshoot, and Parseval $L^2$ energy capture. |
-| **Stochastic GBM** | Geometric Brownian Motion path fan + terminal lognormal histogram with Antithetic Variates ($Z, -Z$) Monte Carlo call pricing benchmarked against exact Black–Scholes. |
-
-The expression engine (`assets/js/expr.js`) is a recursive-descent parser
-with symbolic differentiation and constant folding.
-
----
-
-## Running it
-
-```bash
-# any static server works; this one is bundled
-python3 build/serve.py            # → http://127.0.0.1:8080
-
-# or, with no server at all
-open index.html                   # data is plain JS, so file:// works
-```
-
-### Rebuilding the treatise from the PDF
-
-```bash
-pdftohtml -xml -noframes -i -hidden -q \
-  ~/Downloads/Unabridged_Mathematics_Treatise_Complete.pdf \
-  /tmp/opencode/mathpdf/doc
-python3 build/build.py            # → assets/data/treatise.js
-node build/validate_tex.js        # 100 % of formulas parse
-```
-
-`build/build.py` reads the PDF from `~/Downloads/…`; override it with
-`MATHEMATICA_PDF=/path/to/file.pdf`. The `pdftohtml` extracts are cached in
-`/tmp/opencode/mathpdf/` (the same directory `build/pdfxml.py` and
-`build/extract.py` read), and `build.py` regenerates them automatically when
-they are missing.
-
-### Tests
-
-```bash
-<python3 build/e2e.py          # 83 checks, all four pages, no console errors
-python3 build/verify_push.py  # every blob SHA local vs remote + Pages + live site
-python3 build/verify_live.py  # drives a browser against the deployed URL
-```
-
-`e2e.py` and `verify_live.py` need Playwright (`pip install playwright &&
-playwright install chromium`); `verify_live.py` also accepts a base URL, so the
-same checks can be run against the local tunnel:
-
-```bash
-python3 build/verify_live.py https://<your-tunnel>.trycloudflare.com
-```
-
-`verify_push.py` needs a GitHub token — it reads `GH_TOKEN` from the
-environment, falling back to `/tmp/opencode/.gh-token`.
-
-### Deploying
-
-The site is 100% static — no build step, no server runtime. Pick one of these.
-
-#### GitHub Pages (current setup)
-
-1. Repo → **Settings → Pages → Build and deployment**.
-2. Source: **Deploy from a branch**.
-3. Branch: **`main`**, folder: **`/ (root)`**.
-4. Save. Pages rebuilds automatically on every push.
-
-```bash
-gh auth setup-git
-git add -A
-git commit -m "Add support button and accuracy fixes"
-git push origin main
-```
-
-Live URL: <https://pratyush-bit69.github.io/mathematica/>
-
-> GitHub Pages on a **private** repository requires GitHub Pro, Team or
-> Enterprise. If Pages is not available for this repo, make it public or use
-> Netlify Drop / Cloudflare Pages, which are free for private repos.
-
-`build/verify_push.py` proves the GitHub Pages deployment: it compares every
-local blob SHA against the remote tree, confirms the Pages build matches
-`HEAD`, and fetches the live pages.
-
-#### Netlify Drop (fastest, no CLI)
-
-1. Open <https://app.netlify.com/drop>.
-2. Drag the project folder (or a zip of it) onto the page.
-3. Netlify returns a public URL immediately.
-4. Optional: **Site settings → Domain management** to attach a custom domain.
-
-No build command is needed; the publish directory is the repo root.
-
-#### Cloudflare Pages
-
-1. Cloudflare dashboard → **Workers & Pages → Create → Pages**.
-2. Connect the Git repo, or choose **Direct Upload**.
-3. Framework preset: **None**. Build command: leave blank. Build output
-   directory: **`/`**.
-4. Deploy. Every push to `main` redeploys automatically.
-
-Or deploy from the CLI:
-
-```bash
-npx wrangler pages deploy . --project-name mathematica
-```
-
-#### Any static host
-
-The same folder works on S3 + CloudFront, Firebase Hosting, Vercel, Render,
-or any ordinary web server. Upload the repo root and serve `index.html`.
-
----
-
-## Design
-
-* **Archival Folio & Obsidian Atelier.** Warm cotton-rag vellum (`#f8f5ee`) and carbon ink (`#14161c`) by default with classic printmaking pigments (Cinnabar, Prussian Cobalt, Verdigris, Burnished Ochre) — plus an Obsidian Atelier warm charcoal (`#111216`) dark mode with crisp white matting for scientific plates.
-* **Type.** Newsreader for display & long-form prose, Inter for interface metadata, JetBrains Mono for numerical telemetry, and KaTeX for mathematics.
-* **Accessibility & Print.** Semantic landmarks, visible focus rings, `prefers-reduced-motion` honoured, zero-overflow responsive tables on mobile, and clean print styles that expand every collapsed proof and solution.
-
-### Keyboard
+## Keyboard Shortcuts
 
 | Key | Action |
-|---|---|
-| `/` or `⌘K` | Search the whole treatise |
-| `↑` `↓` `↵` | Navigate search results |
-| `esc` | Close the palette |
-| `J` / `K` | Next / previous chapter |
-| `M` | Mark the current chapter read |
+|:---:|---|
+| `/` or `⌘K` / `Ctrl+K` | Open instant global search (all 30 chapters, 808 solutions, 29 proofs, 16 plates & 149 videos) |
+| `↑` `↓` `↵` | Navigate and jump directly to any search match |
+| `Esc` | Close search modal, figure lightbox, or mobile drawer |
+| `J` / `K` | Next / previous chapter in the Reader |
+| `M` | Mark current chapter read |
 
 ---
 
-*Mathematics: From Foundational Algebra, Analytic Geometry & Real Calculus to
-Deep Learning, Stochastic Processes & Quantitative Finance.*
+## Running Locally & Rebuilding
 
----
-
-## Live tunnel
+Because every font (`Newsreader`, `Inter`, `JetBrains Mono`), `KaTeX 0.16.11`, figure, and dataset is vendored locally, the entire site works **100% offline** — even directly via `file://`.
 
 ```bash
-./build/tunnel.sh            # supervised, self-restarting (Ctrl-C stops it)
-./build/tunnel.sh --daemon   # background; pid in .tunnel.pid
-./build/tunnel.sh --stop     # stop the background daemon
+# Serve locally (no-cache dev server bundled)
+python3 build/serve.py            # → http://127.0.0.1:8080/
+
+# Or open directly from disk with zero server
+open index.html
 ```
 
-The current public address is written to `live-url.txt` and served by the
-local server at <http://127.0.0.1:8080/live-url> (and at
-<http://127.0.0.1:8080/live-url.txt>), so the link is never lost.
+### Build & Verification Pipeline
+
+```bash
+# 1. Regenerate Volume V high-DPI figures (Figures 13–16)
+python3 build/make_vol5_figures.py
+
+# 2. Rebuild the full 5-volume treatise (PDF geometry → LaTeX + enhancements + Volume V)
+python3 build/build.py            # → assets/data/treatise.js
+
+# 3. Rebuild Part II Video Curriculum (50 subtopics · 149 YouTube watch links)
+python3 build/build_curriculum.py # → assets/data/curriculum.js
+
+# 4. Validate every single mathematical expression with KaTeX
+node build/validate_tex.js        # → 9,076 / 9,076 parsed cleanly (100.00%)
+
+# 5. Run the full Playwright E2E suite (desktop, dark/light, mobile 390px, print)
+python3 build/e2e.py              # → 111 / 111 checks passed, 0 console errors
+```
+
+<details>
+<summary><strong>Repository structure</strong></summary>
+
+```text
+.
+├── index.html                  # Frontispiece, live 4-specimen plate, 5-volume folio & 30-ch ledger
+├── reader.html                 # 30-chapter treatise reader
+├── lab.html                    # 8-instrument interactive Math Lab
+├── curriculum.html             # Part II: Stage 1–8 Video Curriculum & Synthesis
+├── glossary.html               # 112 KaTeX concepts, 58 copyable formulas & 29-theorem index
+├── assets/
+│   ├── css/main.css            # Archival Folio (light) & Obsidian Atelier (dark) design system
+│   ├── data/
+│   │   ├── treatise.js         # Complete 5-volume reconstructed treatise (generated)
+│   │   ├── curriculum.js       # Stage 1–8 video syllabus & synthesis (generated)
+│   │   └── glossary.js         # 112 concepts + 58 categorized formulas
+│   ├── fonts/                  # Vendored Newsreader, Inter & JetBrains Mono
+│   ├── img/
+│   │   ├── figures/            # All 16 full-resolution multi-panel figures (fig-01..fig-16)
+│   │   └── readme/             # README showcase screenshots
+│   ├── js/                     # app · hero-plate · home · reader · lab · curriculum · glossary · expr
+│   └── katex/                  # Vendored KaTeX 0.16.11
+└── build/
+    ├── build.py                # PDF → LaTeX reconstruction driver
+    ├── enhancements.py         # Openers, symbol decoders, 12 PDF figures, Vol IV proofs & fixes
+    ├── volume5.py              # Volume V (Chapters 23–30) pure math, geometry & time series
+    ├── make_vol5_figures.py    # Matplotlib generator for Figures 13–16
+    ├── build_curriculum.py     # YouTube Curriculum PDF extractor
+    ├── validate_tex.js         # KaTeX parser verifier across every formula
+    ├── e2e.py                  # 111-check Playwright end-to-end test suite
+    └── serve.py                # Local static preview server
+```
+
+</details>
+
+---
+
+## Support
+
+<div align="center">
+
+If **MATHEMATICA** has helped you study, prepare for quant/ML interviews, or build deeper intuition from first principles, you can support its upkeep with a cup of chai:
+
+<br />
+
+<a href="https://www.buymeachai.in/pratyush">
+  <img src="https://img.shields.io/badge/Buy_Pratyush_a_Chai-Support_MATHEMATICA-8f6315?style=for-the-badge" alt="Buy Pratyush a Chai" />
+</a>
+
+<br /><br />
+
+<sub><em>MATHEMATICA · Built for deep, self-contained mathematical mastery.</em></sub>
+
+</div>
