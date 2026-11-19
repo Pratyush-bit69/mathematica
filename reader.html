@@ -1,26 +1,26 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#05080f">
+<meta name="theme-color" content="#f8f5ee">
 <meta name="google-site-verification" content="Qxw7-5E0NWfpiy3Khxi-ZcYpWDLisx03MhShbDnhLH8" />
 <title>Read — MATHEMATICA Treatise</title>
-<meta name="description" content="Read the complete Unabridged Four-Volume Mathematical Treatise: 22 chapters, 115 worked examples, 21 theorem proofs and 720 worked solutions (115 examples + 605 graded problems), fully typeset with live mathematics.">
+<meta name="description" content="Read the complete Five-Volume Mathematical Treatise: 30 chapters, 16 visual plates, 139 worked examples, 29 theorem proofs, symbol decoders, and 808 worked solutions, fully typeset with live KaTeX.">
 <link rel="canonical" href="https://pratyush-bit69.github.io/mathematica/reader.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="MATHEMATICA">
 <meta property="og:title" content="Read — MATHEMATICA Treatise">
-<meta property="og:description" content="Read the complete Unabridged Four-Volume Mathematical Treatise: 22 chapters, 115 worked examples, 21 theorem proofs and 720 worked solutions, fully typeset with live mathematics.">
+<meta property="og:description" content="Read the complete Five-Volume Mathematical Treatise: 30 chapters, 16 visual plates, 29 theorem proofs and 808 worked solutions.">
 <meta property="og:url" content="https://pratyush-bit69.github.io/mathematica/reader.html">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Read — MATHEMATICA Treatise">
-<meta name="twitter:description" content="Read the complete Unabridged Four-Volume Mathematical Treatise: 22 chapters, 115 worked examples, 21 theorem proofs and 720 worked solutions, fully typeset with live mathematics.">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"MATHEMATICA","url":"https://pratyush-bit69.github.io/mathematica/","description":"Read the complete Unabridged Four-Volume Mathematical Treatise: 22 chapters, 115 worked examples, 21 theorem proofs and 720 worked solutions, fully typeset with live mathematics.","inLanguage":"en"}</script>
+<meta name="twitter:description" content="Read the complete Five-Volume Mathematical Treatise: 30 chapters, 16 visual plates, 29 theorem proofs and 808 worked solutions.">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"MATHEMATICA","url":"https://pratyush-bit69.github.io/mathematica/","description":"Read the complete Five-Volume Mathematical Treatise: 30 chapters, 16 visual plates, 29 theorem proofs and 808 worked solutions.","inLanguage":"en"}</script>
 <link rel="stylesheet" href="assets/fonts/fonts.css">
 <link rel="stylesheet" href="assets/katex/katex.min.css">
 <link rel="stylesheet" href="assets/css/main.css">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f0b458'/%3E%3Ctext x='32' y='46' font-size='42' font-family='Georgia,serif' text-anchor='middle' fill='%230a0f1a'%3E%E2%88%AB%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='6' fill='%2314161c'/%3E%3Ctext x='32' y='46' font-size='40' font-family='Georgia,serif' text-anchor='middle' fill='%23f8f5ee'%3E%E2%88%AB%3C/text%3E%3C/svg%3E">
 </head>
 <body>
 
@@ -28,11 +28,13 @@
   <div class="nav-inner">
     <a class="brand" href="index.html">
       <span class="brand-mark">&sum;</span>
-      <span><b>MATHEMATICA</b> <span>· Reader</span></span>
+      <span><b>MATHEMATICA</b> <span class="brand-sub">Reader</span></span>
     </a>
-    <nav class="nav-links">
+    <nav class="nav-links" aria-label="Primary">
       <a href="index.html">Home</a>
+      <a href="reader.html" class="active">Treatise</a>
       <a href="lab.html">Math Lab</a>
+      <a href="curriculum.html">Curriculum</a>
       <a href="glossary.html">Glossary</a>
     </nav>
     <div class="nav-tools">
@@ -40,15 +42,15 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9h11v4.5a5.5 5.5 0 01-5.5 5.5h0A5.5 5.5 0 015 13.5V9z"/><path d="M16 10.5h1.8a2.7 2.7 0 010 5.4H16"/><path d="M4 21h14"/><path d="M9 6c0-1 1-1.4 1-2.4M13 6c0-1 1-1.4 1-2.4"/></svg>
         <span>Buy a chai</span>
       </a>
-      <div class="progress-ring" title="Reading progress">
+      <div class="progress-ring" title="Chapter reading progress">
         <svg viewBox="0 0 36 36"><circle class="bg" cx="18" cy="18" r="15.5"/><circle class="fg" id="ring" cx="18" cy="18" r="15.5" stroke-dasharray="97.4" stroke-dashoffset="97.4"/></svg>
         <span class="pct" id="ringPct">0%</span>
       </div>
       <button class="search-trigger" data-search-open>
-        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
         <span>Search</span><kbd>/</kbd>
       </button>
-      <button class="icon-btn" id="toggleAll" style="width:auto;padding:0 12px;font-size:12.5px;font-family:var(--sans)" title="Expand or collapse every proof and solution" aria-label="Expand or collapse every proof and solution">Expand solutions</button>
+      <button class="icon-btn" id="toggleAll" style="width:auto;padding:0 11px;font-size:12px;font-family:var(--sans);font-weight:600" title="Expand or collapse every proof and solution" aria-label="Expand or collapse every proof and solution">Expand solutions</button>
       <button class="icon-btn" id="tocToggle" aria-label="Toggle contents" aria-controls="toc" aria-expanded="false">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M12.5 9h5M12.5 13h5"/></svg>
       </button>
@@ -60,14 +62,17 @@
 <div class="reader">
   <!-- ------------------------------------------------------------ TOC -->
   <aside class="toc" id="toc">
-    <div class="toc-head">Contents</div>
+    <div class="toc-head">Treatise Contents</div>
+    <div class="toc-progress-bar" id="tocProgress"></div>
     <button class="toc-expand" id="tocExpand" type="button" aria-controls="content">Expand all solutions</button>
-    <nav id="tocNav"></nav>
+    <nav id="tocNav" aria-label="Chapters and sections"></nav>
   </aside>
 
   <!-- ----------------------------------------------------------- MAIN -->
   <main class="reader-main" id="main">
     <div id="content"></div>
+
+    <div id="chVideos"></div>
 
     <section class="support-band support-band-inline" aria-labelledby="readerSupportTitle">
       <div class="support-inner">
@@ -80,14 +85,13 @@
           <p>If this treatise has been useful to you, you can support its upkeep with a cup of chai.</p>
         </div>
         <a class="btn btn-support" href="https://www.buymeachai.in/pratyush" target="_blank" rel="noopener noreferrer">
-          Buy a chai
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg>
+          Buy a chai ↗
         </a>
       </div>
     </section>
 
-    <div style="margin-top:60px;padding-top:28px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap">
-      <button class="btn btn-ghost btn-sm" id="prevCh">&larr; Previous</button>
+    <div style="margin-top:44px;padding-top:24px;border-top:2px solid var(--ink-rule);display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap">
+      <button class="btn btn-ghost btn-sm" id="prevCh">&larr; Previous chapter</button>
       <button class="btn btn-ghost btn-sm" id="markRead">Mark chapter read</button>
       <button class="btn btn-primary btn-sm" id="nextCh">Next chapter &rarr;</button>
     </div>
@@ -97,9 +101,15 @@
   <aside class="rail" id="rail">
     <h4>On this page</h4>
     <ol id="railList"></ol>
-    <div style="margin-top:28px;padding-top:20px;border-top:1px solid var(--line)">
-      <h4>Chapter</h4>
-      <div id="railStats" style="font-family:var(--sans);font-size:12.5px;color:var(--fg-mute);line-height:1.9"></div>
+    <div style="margin-top:24px;padding-top:18px;border-top:1px solid var(--line)">
+      <h4>Chapter Folio</h4>
+      <div id="railStats" style="font-family:var(--mono);font-size:11.5px;color:var(--fg-mute);line-height:1.95"></div>
+    </div>
+    <div class="rail-keys">
+      <h4>Shortcuts</h4>
+      <div><kbd>/</kbd> Search treatise</div>
+      <div><kbd>J</kbd><kbd>K</kbd> Next / Prev ch.</div>
+      <div><kbd>M</kbd> Mark read</div>
     </div>
   </aside>
 </div>
@@ -108,7 +118,7 @@
   <div class="modal-box">
     <div class="modal-input">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
-      <input id="searchInput" type="text" placeholder="Search 22 chapters, 720 worked solutions, every proof…" autocomplete="off" spellcheck="false">
+      <input id="searchInput" type="text" placeholder="Search 30 chapters, 808 worked solutions, 29 proofs, 16 plates…" autocomplete="off" spellcheck="false">
       <button class="icon-btn" data-search-close aria-label="Close">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
       </button>
@@ -124,11 +134,12 @@
 </div>
 
 <button class="scroll-top" aria-label="Back to top">
-  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
 </button>
 
 <script src="assets/katex/katex.min.js"></script>
 <script src="assets/data/treatise.js"></script>
+<script src="assets/data/curriculum.js"></script>
 <script src="assets/js/app.js"></script>
 <script src="assets/js/reader.js"></script>
 </body>

@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f8f5ee">
+<meta name="google-site-verification" content="Qxw7-5E0NWfpiy3Khxi-ZcYpWDLisx03MhShbDnhLH8" />
+<title>Stage 1–8 Video Curriculum — MATHEMATICA</title>
+<meta name="description" content="Part II of the Unabridged Mathematical Treatise: 7 progressive stages, 50 granular subtopics, 149 exact YouTube lecture & practice watch links, and Stage 8 Cross-Domain Synthesis (AI/ML vs. Quantitative Finance).">
+<link rel="canonical" href="https://pratyush-bit69.github.io/mathematica/curriculum.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="MATHEMATICA">
+<meta property="og:title" content="Stage 1–8 Video Curriculum — MATHEMATICA">
+<meta property="og:description" content="50 granular subtopics and 149 exact YouTube lecture & practice links from foundational trigonometry & algebra to stochastic calculus & deep learning.">
+<meta property="og:url" content="https://pratyush-bit69.github.io/mathematica/curriculum.html">
+<link rel="stylesheet" href="assets/fonts/fonts.css">
+<link rel="stylesheet" href="assets/katex/katex.min.css">
+<link rel="stylesheet" href="assets/css/main.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='6' fill='%2314161c'/%3E%3Ctext x='32' y='46' font-size='40' font-family='Georgia,serif' text-anchor='middle' fill='%23f8f5ee'%3E%E2%88%AB%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+
+<header class="nav">
+  <div class="nav-inner">
+    <a class="brand" href="index.html">
+      <span class="brand-mark">&sum;</span>
+      <span><b>MATHEMATICA</b> <span class="brand-sub">Curriculum</span></span>
+    </a>
+    <nav class="nav-links" aria-label="Primary">
+      <a href="index.html">Home</a>
+      <a href="reader.html">Treatise</a>
+      <a href="lab.html">Math Lab</a>
+      <a href="curriculum.html" class="active">Curriculum</a>
+      <a href="glossary.html">Glossary</a>
+    </nav>
+    <div class="nav-tools">
+      <a class="nav-support" href="https://www.buymeachai.in/pratyush" target="_blank" rel="noopener noreferrer" title="Buy Pratyush a chai">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9h11v4.5a5.5 5.5 0 01-5.5 5.5h0A5.5 5.5 0 015 13.5V9z"/><path d="M16 10.5h1.8a2.7 2.7 0 010 5.4H16"/><path d="M4 21h14"/><path d="M9 6c0-1 1-1.4 1-2.4M13 6c0-1 1-1.4 1-2.4"/></svg>
+        <span>Buy a chai</span>
+      </a>
+      <button class="search-trigger" data-search-open>
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
+        <span>Search</span><kbd>/</kbd>
+      </button>
+      <button class="icon-btn" data-theme-toggle aria-label="Toggle theme"><span data-theme-icon></span></button>
+    </div>
+  </div>
+</header>
+
+<section class="page-head">
+  <div class="wrap">
+    <div class="eyebrow">Part II · Basic-to-PhD Companion Curriculum</div>
+    <h1>Stage 1–8 Video Curriculum</h1>
+    <p class="lede" id="currProtocol">
+      Every subtopic pairs a Step 1 Visual Intuition &amp; Concept Lecture with a Step 2 Worked Examples &amp; Practice Exercises video — exact direct YouTube links mapped chapter-by-chapter to the treatise.
+    </p>
+    <div class="page-tools" id="stageFilters" style="margin-bottom:0">
+      <button class="chip on" data-stage="all">All Stages (1–8)</button>
+      <button class="chip" data-stage="1">Stage 1 · Trig</button>
+      <button class="chip" data-stage="2">Stage 2 · Algebra</button>
+      <button class="chip" data-stage="3">Stage 3 · Calculus</button>
+      <button class="chip" data-stage="4">Stage 4 · LinAlg</button>
+      <button class="chip" data-stage="5">Stage 5 · Prob &amp; Info</button>
+      <button class="chip" data-stage="6">Stage 6 · Opt &amp; AI</button>
+      <button class="chip" data-stage="7">Stage 7 · Quant &amp; SDE</button>
+      <button class="chip" data-stage="8">Stage 8 · Synthesis</button>
+      <span class="spacer"></span>
+      <input type="search" id="cSearch" class="g-search" placeholder="Filter subtopics, lectures, channels…" aria-label="Filter video curriculum" autocomplete="off">
+    </div>
+    <div class="curr-progress-panel" id="currProgress"></div>
+  </div>
+</section>
+
+<section class="section section-plain" style="padding-top:34px">
+  <div class="wrap">
+    <div id="currStages"></div>
+    <div id="currSynthesis"></div>
+  </div>
+</section>
+
+<section class="support-band" aria-labelledby="supportTitle">
+  <div class="wrap">
+    <div class="support-inner">
+      <div class="support-icon" aria-hidden="true">
+        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M11 19h21v9.5A10.5 10.5 0 0119.5 39h-1A10.5 10.5 0 018 28.5V19z"/><path d="M32 21.5h3.2a5.3 5.3 0 010 10.6H32"/><path d="M7 43h30"/><path d="M17 13.5c0-2 2-2.8 2-4.8M24 13.5c0-2 2-2.8 2-4.8"/></svg>
+      </div>
+      <div class="support-copy">
+        <div class="eyebrow">Support the work</div>
+        <h2 id="supportTitle">Buy Pratyush a chai</h2>
+        <p>If this treatise and curated video syllabus have helped you learn faster, support its upkeep with a cup of chai.</p>
+      </div>
+      <a class="btn btn-support" href="https://www.buymeachai.in/pratyush" target="_blank" rel="noopener noreferrer">
+        Buy a chai ↗
+      </a>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="foot-bottom" style="margin:0;border:0;padding-top:0">
+      <span>Part II of the Unabridged Mathematical Treatise — 50 subtopics · 149 exact YouTube lectures &amp; drills.</span>
+      <span><a class="link" href="reader.html">Return to the Treatise Reader →</a></span>
+    </div>
+  </div>
+</footer>
+
+<div class="modal" id="searchModal">
+  <div class="modal-box">
+    <div class="modal-input">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
+      <input id="searchInput" type="text" placeholder="Search 30 chapters, 808 worked solutions, 29 proofs, 149 videos…" autocomplete="off" spellcheck="false">
+      <button class="icon-btn" data-search-close aria-label="Close">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="modal-results" id="searchResults" aria-live="polite"></div>
+    <div class="modal-foot">
+      <span><kbd>↑</kbd><kbd>↓</kbd> navigate</span>
+      <span><kbd>↵</kbd> open</span>
+      <span><kbd>esc</kbd> close</span>
+      <span style="margin-left:auto" id="searchFoot"></span>
+    </div>
+  </div>
+</div>
+
+<button class="scroll-top" aria-label="Back to top">
+  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+</button>
+
+<script src="assets/katex/katex.min.js"></script>
+<script src="assets/data/treatise.js"></script>
+<script src="assets/data/curriculum.js"></script>
+<script src="assets/js/app.js"></script>
+<script src="assets/js/curriculum.js"></script>
+</body>
+</html>

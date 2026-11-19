@@ -1,5 +1,5 @@
 /* =======================================================================
-   MATHEMATICA — shared behaviour: theme, nav, reveals, global search
+   MATHEMATICA — shared behaviour: theme, nav, search, lightbox, KaTeX util
    ======================================================================= */
 (function () {
   "use strict";
@@ -7,10 +7,13 @@
   const $ = (s, r) => (r || document).querySelector(s);
   const $$ = (s, r) => Array.prototype.slice.call((r || document).querySelectorAll(s));
 
+  function escapeHtml(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
   /* ------------------------------------------------------------ titles */
-  /* The source PDF repeats "Complete Theory, Proofs & Applications" in every
-     chapter title. It is useful metadata but a terrible headline: split it
-     into a clean title plus a deck, and strip it from cards and controls. */
   function titleParts(raw) {
     const full = String(raw == null ? "" : raw).replace(/\s+/g, " ").trim();
     const m = full.match(/^(.*?):\s*(Complete Theory, Proofs & Applications)\.?$/i);
@@ -20,9 +23,6 @@
   function shortTitle(raw) { return titleParts(raw).title; }
 
   /* ------------------------------------------------------------- LaTeX */
-  /* PDF reconstruction often glues adjacent \text groups together, turns
-     "\in/" into \notin, and leaves an Omega glyph where \Omega belongs.
-     Repair only unambiguous patterns so real formulas stay untouched. */
   const GLUE_WORDS = /^(a|an|and|are|as|at|be|by|cos|cot|csc|even|every|exp|for|from|gives|if|iff|in|is|lim|ln|log|max|min|not|odd|of|on|or|sec|sin|tan|the|then|to|where|with|arcsin|arccos|arctan|foci|vertices)$/i;
 
   function tidyTex(tex) {
@@ -30,59 +30,83 @@
       .replace(/\\in\//g, "\\notin ")
       .replace(/Ω/g, "\\Omega ")
       .replace(/\\bullet(?![a-zA-Z])/g, "\\bullet")
-      /* R_d / R_k are PDF-loss subscripts for R^d / R^k. */
       .replace(/\\mathbb\{R\}_\{d\}/g, "\\mathbb{R}^{d}")
       .replace(/\\mathbb\{R\}_\{k\}/g, "\\mathbb{R}^{k}")
-      /* Inverse notation lost its minus sign in the source. */
       .replace(/f\^\{1\}/g, "f^{-1}")
-      /* PDF row-split artifacts: metric duplication commas and
-         differential markers set as text. */
       .replace(/=,/g, "=")
       .replace(/,,/g, ",")
       .replace(/\\text\{d([a-zA-Z])\}/g, "\\mathrm{d}$1")
       .replace(/\\mathrm\{d\}(?![a-zA-Z\\{])/g, "\\mathrm{d}")
-      /* A hyphenated English phrase set as math renders as a minus sign. */
       .replace(/\\ well-defined/g, "\\text{ well-defined}");
 
-    // Adjacent text groups without any whitespace are almost always a lost
-    // word boundary ("\text{in}\text{Roster}"); add an explicit math space.
-    // Look ahead instead of consuming pairs so every boundary is inspected.
     out = out.replace(/(\\text\{([^{}]*)\})(?=\\text\{([^{}]*)\})/g, function (m, whole, a, b) {
       if (/\s$/.test(a) || /^\s/.test(b)) return m;
       const prose = /[^\S]/.test(a) || /[^\S]/.test(b) ||
         GLUE_WORDS.test(a.trim()) || GLUE_WORDS.test(b.trim());
       return whole + (prose ? "\\ " : "");
     });
-
-    // A word group immediately followed by "(" needs the space inside the
-    // group: math mode would otherwise discard it.
     out = out.replace(/\\text\{([^{}]*[A-Za-z0-9])\}\(/g, "\\text{$1 }(");
     out = out.replace(/\\text\{([^{}]*)\}\)([A-Za-z])/g, "\\text{$1})\\ $2");
     return out;
   }
 
+  /* Render prose containing inline $...$ LaTeX into HTML with .mx spans */
+  function inlineTexHTML(str) {
+    const parts = String(str || "").split(/(\$[^$]+\$)/g);
+    return parts.map(function (p) {
+      if (p.length > 2 && p[0] === "$" && p[p.length - 1] === "$") {
+        const tex = tidyTex(p.slice(1, -1));
+        return '<span class="mx" data-tex="' + escapeHtml(tex) + '"></span>';
+      }
+      return escapeHtml(p);
+    }).join("");
+  }
+
+  function renderMathIn(root) {
+    if (!window.katex) return;
+    $$("[data-tex]", root || document).forEach(function (el) {
+      if (el.getAttribute("data-rendered") === "1") return;
+      const display = el.classList.contains("block") || !!el.closest(".fmath");
+      const tex = tidyTex(el.getAttribute("data-tex"));
+      try {
+        katex.render(tex, el, {
+          throwOnError: false, displayMode: display, strict: false, trust: false
+        });
+        el.setAttribute("data-rendered", "1");
+      } catch (e) {
+        el.textContent = tex;
+      }
+    });
+  }
+
   /* ------------------------------------------------------------ theme */
   const THEME_KEY = "mathematica:theme";
+  const SUN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.4M12 19.6V22M4.2 4.2l1.7 1.7M18.1 18.1l1.7 1.7M2 12h2.4M19.6 12H22M4.2 19.8l1.7-1.7M18.1 5.9l1.7-1.7"/></svg>';
+  const MOON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.6A8.6 8.6 0 0 1 9.4 3.5a8.6 8.6 0 1 0 11.1 11.1z"/></svg>';
+
   function applyTheme(t) {
     document.documentElement.setAttribute("data-theme", t);
     const meta = $('meta[name="theme-color"]');
-    if (meta) meta.setAttribute("content", t === "light" ? "#f7f3ea" : "#05080f");
+    if (meta) meta.setAttribute("content", t === "dark" ? "#111216" : "#f8f5ee");
     $$("[data-theme-icon]").forEach(function (el) {
-      el.innerHTML = t === "light" ? SUN : MOON;
+      el.innerHTML = t === "dark" ? SUN : MOON;
+    });
+    $$("[data-theme-toggle]").forEach(function (btn) {
+      btn.setAttribute("title", t === "dark" ? "Switch to Archival Paper (light)" : "Switch to Obsidian Atelier (dark)");
     });
   }
-  const SUN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.4M12 19.6V22M4.2 4.2l1.7 1.7M18.1 18.1l1.7 1.7M2 12h2.4M19.6 12H22M4.2 19.8l1.7-1.7M18.1 5.9l1.7-1.7"/></svg>';
-  const MOON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.6A8.6 8.6 0 0 1 9.4 3.5a8.6 8.6 0 1 0 11.1 11.1z"/></svg>';
 
   function initTheme() {
     let t = null;
     try { t = localStorage.getItem(THEME_KEY); } catch (e) { /* ignore */ }
-    if (!t) t = "dark";          // dark is the signature look
+    if (t !== "light" && t !== "dark") {
+      t = document.documentElement.getAttribute("data-theme") || "light";
+    }
     applyTheme(t);
     document.addEventListener("click", function (e) {
       const btn = e.target.closest("[data-theme-toggle]");
       if (!btn) return;
-      const next = document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light";
+      const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
       applyTheme(next);
       try { localStorage.setItem(THEME_KEY, next); } catch (err) { /* ignore */ }
       document.dispatchEvent(new CustomEvent("themechange", { detail: next }));
@@ -94,8 +118,6 @@
     const nav = $(".nav");
     if (!nav) return;
 
-    /* Mark the current page so the navigation is never an undifferentiated
-       row of links. */
     const here = (location.pathname.split("/").pop() || "index.html").toLowerCase();
     $$(".nav-links a").forEach(function (a) {
       const href = (a.getAttribute("href") || "").split("#")[0].toLowerCase();
@@ -103,8 +125,6 @@
       else if (href === "reader.html" && here.indexOf("reader") === 0) a.classList.add("active");
     });
 
-    /* A compact menu for tablets and phones. The tray is built from the
-       page's own links, so every page keeps its own navigation. */
     const links = $(".nav-links");
     const tools = $(".nav-tools");
     if (links && tools && !$(".nav-menu-btn")) {
@@ -127,7 +147,7 @@
           const active = a.classList.contains("active") ? " active" : "";
           return '<a class="' + active.trim() + '" href="' + href + '">' + escapeHtml(a.textContent.trim()) + '<span aria-hidden="true">→</span></a>';
         }).join("") +
-        '<a class="nav-tray-support" href="https://www.buymeachai.in/pratyush" target="_blank" rel="noopener noreferrer">Buy Pratyush a chai<span aria-hidden="true">→</span></a>' +
+        '<a class="nav-tray-support" href="https://www.buymeachai.in/pratyush" target="_blank" rel="noopener noreferrer">Buy Pratyush a chai<span aria-hidden="true">↗</span></a>' +
         "</nav></div>";
       document.body.appendChild(tray);
 
@@ -149,9 +169,9 @@
     }
 
     const onScroll = function () {
-      nav.classList.toggle("scrolled", window.scrollY > 12);
+      nav.classList.toggle("scrolled", window.scrollY > 8);
       const top = $(".scroll-top");
-      if (top) top.classList.toggle("show", window.scrollY > 700);
+      if (top) top.classList.toggle("show", window.scrollY > 650);
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     onScroll();
@@ -163,64 +183,54 @@
     }
   }
 
-  /* ----------------------------------------------------------- reveals */
-  function initReveals() {
-    const els = $$(".reveal");
-    if (!els.length) return;
-    if (!("IntersectionObserver" in window)) {
-      els.forEach(function (e) { e.classList.add("in"); });
-      return;
-    }
-    const io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (en) {
-        if (en.isIntersecting) {
-          en.target.classList.add("in");
-          io.unobserve(en.target);
-        }
-      });
-    }, { rootMargin: "0px 0px -8% 0px", threshold: 0.06 });
-    els.forEach(function (e, i) {
-      e.style.transitionDelay = Math.min(i % 8, 7) * 55 + "ms";
-      io.observe(e);
+  /* ---------------------------------------------------------- lightbox */
+  let lightboxEl = null;
+  function ensureLightbox() {
+    if (lightboxEl) return lightboxEl;
+    lightboxEl = document.createElement("div");
+    lightboxEl.className = "lightbox";
+    lightboxEl.setAttribute("role", "dialog");
+    lightboxEl.setAttribute("aria-modal", "true");
+    lightboxEl.innerHTML =
+      '<div class="lightbox-box">' +
+      '<div class="lightbox-top"><span id="lbTitle">Plate</span>' +
+      '<button class="icon-btn" type="button" data-lb-close aria-label="Close plate">' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>' +
+      '<div class="lightbox-img-wrap"><img id="lbImg" alt=""></div>' +
+      '<div class="lightbox-cap" id="lbCap"></div></div>';
+    document.body.appendChild(lightboxEl);
+    lightboxEl.addEventListener("click", function (e) {
+      if (e.target === lightboxEl || e.target.closest("[data-lb-close]")) closeLightbox();
     });
-    // safety: anything already on screen (or above it) is shown at once
-    requestAnimationFrame(function () {
-      els.forEach(function (e) {
-        const r = e.getBoundingClientRect();
-        if (r.top < window.innerHeight * 1.05 && r.bottom > -50) {
-          e.classList.add("in");
-          io.unobserve(e);
-        }
-      });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && lightboxEl.classList.contains("open")) closeLightbox();
     });
-    // and a last-resort sweep so nothing can stay invisible
-    setTimeout(function () {
-      els.forEach(function (e) {
-        const r = e.getBoundingClientRect();
-        if (r.top < window.innerHeight && r.bottom > 0) e.classList.add("in");
-      });
-    }, 1200);
+    return lightboxEl;
   }
 
-  /* -------------------------------------------------------- card glow */
-  function initCardGlow() {
-    document.addEventListener("pointermove", function (e) {
-      const card = e.target.closest(".card, .ch-card");
-      if (!card) return;
-      const r = card.getBoundingClientRect();
-      card.style.setProperty("--mx", ((e.clientX - r.left) / r.width) * 100 + "%");
-      card.style.setProperty("--my", ((e.clientY - r.top) / r.height) * 100 + "%");
-    }, { passive: true });
+  function openLightbox(src, captionHtml, title) {
+    const lb = ensureLightbox();
+    $("#lbTitle", lb).textContent = title || "Treatise Visual Plate";
+    const img = $("#lbImg", lb);
+    img.src = src;
+    img.alt = title || "Mathematical figure";
+    const cap = $("#lbCap", lb);
+    cap.innerHTML = captionHtml || "";
+    renderMathIn(cap);
+    lb.classList.add("open");
+    document.body.style.overflow = "hidden";
+  }
+
+  function closeLightbox() {
+    if (!lightboxEl) return;
+    lightboxEl.classList.remove("open");
+    document.body.style.overflow = "";
   }
 
   /* ----------------------------------------------------------- search */
-  /* One index entry per card (statement + proof/solution together) and one
-     per section's running prose. Indexing every raw block produced a dozen
-     identical "§1.1" rows for a single query; grouping keeps results distinct
-     and lets the title name the actual theorem or worked example. */
   const CARD_TYPES = { theorem: 1, example: 1, problem: 1, exam: 1 };
   const CARD_LABEL = {
-    theorem: "Theorem", example: "Worked example", problem: "Problem", exam: "Exam"
+    theorem: "Theorem", example: "Worked example", problem: "Problem", exam: "Final Exam"
   };
 
   function runsText(runs) {
@@ -238,74 +248,108 @@
     build: function () {
       if (this.ready) return;
       const T = window.TREATISE;
-      if (!T) return;
       const self = this;
 
-      T.chapters.forEach(function (ch) {
-        const chapterTitle = titleParts(ch.title).title;
-        const chapterCtx = "Ch. " + ch.num;
+      function push(entry) {
+        if (!entry.body || entry.body.length < 3) return;
+        self.entries.push(entry);
+      }
 
-        function push(entry) {
-          if (!entry.body || entry.body.length < 3) return;
-          self.entries.push(entry);
-        }
+      if (T) {
+        T.chapters.forEach(function (ch) {
+          const chapterTitle = titleParts(ch.title).title;
+          const chapterCtx = "Ch. " + ch.num;
 
-        const intro = (ch.intro || []).map(function (b) { return runsText(b.runs); })
-          .filter(Boolean).join(" ");
-        if (intro) {
-          push({
-            title: chapterTitle,
-            kicker: "Chapter opener",
-            ctx: chapterCtx,
-            body: intro,
-            href: "reader.html#ch" + ch.num
-          });
-        }
-
-        (ch.sections || []).forEach(function (sec) {
-          const secHref = "reader.html#ch" + ch.num + "-" + sec.num.replace(/\./g, "-");
-          const blocks = sec.blocks || [];
-          const prose = [];
-
-          for (let i = 0; i < blocks.length; i++) {
-            const b = blocks[i];
-            if (CARD_TYPES[b.type]) {
-              /* A card owns every following non-card block: its statement,
-                 proof, solution and verification. */
-              const parts = [runsText(b.runs)];
-              let j = i + 1;
-              while (j < blocks.length && !CARD_TYPES[blocks[j].type]) {
-                if (blocks[j].type !== "tier") parts.push(runsText(blocks[j].runs));
-                j++;
-              }
-              const kind = CARD_LABEL[b.type];
-              const label = kind + (b.num ? " " + b.num : "");
-              const slug = String(b.num || "0").replace(/\./g, "-");
-              push({
-                title: b.title || label,
-                kicker: label,
-                ctx: chapterCtx + " · §" + sec.num,
-                body: parts.filter(Boolean).join(" "),
-                href: "reader.html#t-ch" + ch.num + "-" + b.type + "-" + slug
-              });
-              i = j - 1;
-            } else if (b.type !== "tier") {
-              const t = runsText(b.runs);
-              if (t) prose.push(t);
-            }
-          }
-
-          if (prose.length) {
-            push({
-              title: sec.title,
-              kicker: "Section " + sec.num,
-              ctx: chapterCtx + " · §" + sec.num,
-              body: prose.join(" "),
-              href: secHref
+          const introParts = [];
+          if (ch.introBox) introParts.push(ch.introBox.title + " " + runsText(ch.introBox.runs));
+          if (ch.symbolTable) {
+            (ch.symbolTable.rows || []).forEach(function (row) {
+              row.forEach(function (cell) { introParts.push(runsText(cell)); });
             });
           }
+          if (!introParts.length) {
+            (ch.intro || []).forEach(function (b) { introParts.push(runsText(b.runs)); });
+          }
+          const intro = introParts.filter(Boolean).join(" ");
+          if (intro) {
+            push({
+              title: chapterTitle,
+              kicker: "Chapter opener",
+              ctx: chapterCtx,
+              body: intro,
+              href: "reader.html#ch" + ch.num
+            });
+          }
+
+          (ch.sections || []).forEach(function (sec) {
+            const secHref = "reader.html#ch" + ch.num + "-" + sec.num.replace(/\./g, "-");
+            const blocks = sec.blocks || [];
+            const prose = [];
+
+            for (let i = 0; i < blocks.length; i++) {
+              const b = blocks[i];
+              if (CARD_TYPES[b.type]) {
+                const parts = [runsText(b.statement || b.runs)];
+                let j = i + 1;
+                while (j < blocks.length && !CARD_TYPES[blocks[j].type] && blocks[j].type !== "figure") {
+                  if (blocks[j].type !== "tier") parts.push(runsText(blocks[j].runs));
+                  j++;
+                }
+                const kind = CARD_LABEL[b.type];
+                const label = kind + (b.num ? " " + b.num : "");
+                const slug = String(b.num || "0").replace(/\./g, "-");
+                push({
+                  title: b.title || label,
+                  kicker: label,
+                  ctx: chapterCtx + " · §" + sec.num,
+                  body: parts.filter(Boolean).join(" "),
+                  href: "reader.html#t-ch" + ch.num + "-" + b.type + "-" + slug
+                });
+                i = j - 1;
+              } else if (b.type === "figure") {
+                push({
+                  title: "Figure " + b.num,
+                  kicker: "Visual Plate",
+                  ctx: chapterCtx + " · §" + sec.num,
+                  body: runsText(b.caption),
+                  href: secHref
+                });
+              } else if (b.type !== "tier") {
+                const t = runsText(b.runs);
+                if (t) prose.push(t);
+              }
+            }
+
+            if (prose.length) {
+              push({
+                title: sec.title,
+                kicker: "Section " + sec.num,
+                ctx: chapterCtx + " · §" + sec.num,
+                body: prose.join(" "),
+                href: secHref
+              });
+            }
+          });
         });
-      });
+      }
+
+      if (window.CURRICULUM) {
+        (window.CURRICULUM.stages || []).forEach(function (st) {
+          (st.subtopics || []).forEach(function (sub) {
+            const vids = (sub.lectures || []).concat(sub.practice || []).map(function (v) {
+              return v.title + " " + v.channel;
+            }).join(" ");
+            push({
+              title: sub.title,
+              kicker: "Video " + sub.id,
+              ctx: "Stage " + st.num,
+              body: sub.scope + " " + vids,
+              href: "curriculum.html#stage-" + st.num
+            });
+          });
+        });
+      }
+
       this.ready = true;
     },
     query: function (q) {
@@ -356,11 +400,6 @@
     return html;
   }
 
-  function escapeHtml(s) {
-    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-  }
-
   function initSearch() {
     const modal = $("#searchModal");
     if (!modal) return;
@@ -373,7 +412,7 @@
       modal.classList.add("open");
       document.body.style.overflow = "hidden";
       render(input.value);
-      setTimeout(function () { input.focus(); input.select(); }, 40);
+      setTimeout(function () { input.focus(); input.select(); }, 30);
     }
     function close() {
       modal.classList.remove("open");
@@ -399,7 +438,7 @@
     function setFoot(n, q) {
       const foot = $("#searchFoot");
       if (!foot) return;
-      if (!q || q.trim().length < 2) foot.textContent = "Searches the full treatise";
+      if (!q || q.trim().length < 2) foot.textContent = "Searches treatise, proofs & plates";
       else if (!n) foot.textContent = "No results";
       else if (n > 40) foot.textContent = "40 of " + n + " results";
       else foot.textContent = n + " result" + (n === 1 ? "" : "s");
@@ -407,7 +446,7 @@
 
     function render(q) {
       if (!q || q.trim().length < 2) {
-        results.innerHTML = '<div class="modal-empty">Type at least two characters to search the entire treatise.</div>';
+        results.innerHTML = '<div class="modal-empty">Type at least two characters to search across all 22 chapters, 720 worked solutions, 21 proofs, and 12 visual plates.</div>';
         current = []; sel = 0;
         setFoot(0, q);
         return;
@@ -419,7 +458,7 @@
         return;
       }
       results.innerHTML = current.map(function (r, i) {
-        const body = snippet(r.e.body, q, 190);
+        const body = snippet(r.e.body, q, 185);
         return '<a class="sr' + (i === sel ? " sel" : "") + '" href="' + r.e.href + '">' +
           '<div class="t"><span class="sr-kind">' + highlight(r.e.kicker, q) + '</span>' +
           '<span class="sr-title">' + highlight(r.e.title, q) + "</span></div>" +
@@ -459,21 +498,82 @@
     });
   }
 
-  /* --------------------------------------------------------------- init */
+  /* ------------------------------------------ crisp vector UI arrows */
+  const ARROW_SVG = {
+    "→": '<svg class="ui-arrow %CLS%" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8h10.5M9 4l4 4-4 4"/></svg>',
+    "←": '<svg class="ui-arrow %CLS%" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 8H3M7 4L3 8l4 4"/></svg>',
+    "↗": '<svg class="ui-arrow %CLS%" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 11.5L11.5 4.5M6 4.5h5.5V10"/></svg>'
+  };
+
+  function upgradeArrows(root) {
+    if (!root || !document.createTreeWalker) return;
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+    const hits = [];
+    let n;
+    while ((n = walker.nextNode())) {
+      if (!n.nodeValue || !/[→←↗]/.test(n.nodeValue)) continue;
+      const p = n.parentElement;
+      if (!p || p.closest(".katex, .katex-display, script, style, textarea, input, code, pre, svg")) continue;
+      hits.push(n);
+    }
+    hits.forEach(function (node) {
+      const val = node.nodeValue;
+      const parts = val.split(/(\s*[→←↗]\s*)/g);
+      if (parts.length <= 1) return;
+      const frag = document.createDocumentFragment();
+      parts.forEach(function (part) {
+        if (!part) return;
+        const m = part.match(/^(\s*)([→←↗])(\s*)$/);
+        if (m) {
+          const ch = m[2];
+          const solo = val.trim() === ch;
+          let cls = "ui-arrow-solo";
+          if (!solo) {
+            if (m[1] && m[3]) cls = "ui-arrow-mid";
+            else if (ch === "←" || m[3]) cls = "ui-arrow-l";
+            else cls = "ui-arrow-r";
+          }
+          const wrap = document.createElement("span");
+          wrap.innerHTML = ARROW_SVG[ch].replace("%CLS%", cls);
+          if (wrap.firstChild) frag.appendChild(wrap.firstChild);
+        } else {
+          frag.appendChild(document.createTextNode(part));
+        }
+      });
+      if (node.parentNode) node.parentNode.replaceChild(frag, node);
+    });
+  }
+
+  function initArrows() {
+    upgradeArrows(document.body);
+    if (!window.MutationObserver) return;
+    let queued = false;
+    const mo = new MutationObserver(function (muts) {
+      if (queued) return;
+      for (let i = 0; i < muts.length; i++) {
+        const t = muts[i].target;
+        if (t && t.nodeType === 1 && t.closest && t.closest(".katex, .katex-display")) continue;
+        queued = true;
+        requestAnimationFrame(function () {
+          queued = false;
+          upgradeArrows(document.body);
+        });
+        break;
+      }
+    });
+    mo.observe(document.body, { childList: true, subtree: true, characterData: true });
+  }
+
   function init() {
     initTheme();
     initNav();
-    initReveals();
-    initCardGlow();
     initSearch();
+    initArrows();
     document.documentElement.classList.add("ready");
   }
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", init);
-  } else {
-    init();
-  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
 
   window.Mathematica = {
     Index: Index,
@@ -481,6 +581,10 @@
     highlight: highlight,
     titleParts: titleParts,
     shortTitle: shortTitle,
-    tidyTex: tidyTex
+    tidyTex: tidyTex,
+    inlineTexHTML: inlineTexHTML,
+    renderMathIn: renderMathIn,
+    openLightbox: openLightbox,
+    closeLightbox: closeLightbox
   };
 })();

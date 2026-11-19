@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""End-to-end smoke test for the MATHEMATICA site."""
+"""Comprehensive end-to-end test suite for the MATHEMATICA site (all 5 pages)."""
 import http.server
 import socketserver
 import threading
@@ -9,8 +9,6 @@ import sys
 from playwright.sync_api import sync_playwright
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-OUT = "/tmp/opencode/shots"
-os.makedirs(OUT, exist_ok=True)
 PORT = 8745
 SUPPORT_URL = "https://www.buymeachai.in/pratyush"
 fails = []
@@ -41,8 +39,7 @@ def check_support(pg, label, minimum=1):
     safe = all((l.get_attribute("target") == "_blank" and
                 l.get_attribute("rel") == "noopener noreferrer") for l in links)
     check(f"{label}: support link opens safely", bool(links) and safe)
-    check(f"{label}: support band visible",
-          pg.is_visible(".support-band"))
+    check(f"{label}: support band visible", pg.is_visible(".support-band"))
 
 
 with sync_playwright() as p:
@@ -55,18 +52,41 @@ with sync_playwright() as p:
     pg.on("console", lambda m: errors.append(("index", m.text))
           if m.type == "error" else None)
     pg.goto(f"http://127.0.0.1:{PORT}/index.html", wait_until="networkidle")
-    pg.wait_for_timeout(1200)
+    pg.wait_for_timeout(1000)
+
     check("landing: hero title", "MATHEMATICA" in pg.title(), pg.title())
-    check("landing: stats rendered",
-          len(pg.query_selector_all("#statStrip .stat")) == 6)
-    check("landing: volume cards", len(pg.query_selector_all(".vol")) == 4)
-    check("landing: chapter cards", len(pg.query_selector_all(".ch-card")) == 22)
-    check("landing: feature cards", len(pg.query_selector_all(".feat")) >= 6)
+    check("landing: default theme is Archival Paper (light)",
+          pg.get_attribute("html", "data-theme") == "light")
+    check("landing: stats rendered", len(pg.query_selector_all("#statStrip .stat")) == 6)
+    check("landing: volume cards (5 volumes)", len(pg.query_selector_all(".vol")) == 5)
+    check("landing: chapter cards (30 chapters)", len(pg.query_selector_all(".ch-card")) == 30)
+    check("landing: feature ledger cells", len(pg.query_selector_all(".feat")) >= 6)
+    check("landing: visual plates gallery loaded",
+          len(pg.query_selector_all("#platesGrid .plate-card")) >= 6)
+    broken_imgs = pg.evaluate(
+        "[...document.images].filter(i => !i.complete || i.naturalWidth === 0).map(i => i.src)")
+    check("landing: all plate images loaded cleanly", not broken_imgs, broken_imgs)
+    # Expand all 16 visual plates & open lightbox
+    pg.click("#togglePlates")
+    pg.wait_for_timeout(300)
+    check("landing: expands all 16 visual plates",
+          len(pg.query_selector_all("#platesGrid .plate-card")) == 16)
+    pg.click("#platesGrid [data-plate-zoom]")
+    pg.wait_for_timeout(250)
+    check("landing: figure lightbox opens", pg.is_visible(".lightbox.open"))
+    pg.keyboard.press("Escape")
+    pg.wait_for_timeout(200)
+    check("landing: figure lightbox closes on escape", not pg.is_visible(".lightbox.open"))
+
+    # Interactive hero plate switches specimens
+    for plate in ["roots", "svd", "gbm", "fourier"]:
+        pg.click(f'.plate-tab[data-plate="{plate}"]')
+        pg.wait_for_timeout(150)
+        check(f"landing: hero plate switches to {plate}",
+              "on" in (pg.get_attribute(f'.plate-tab[data-plate="{plate}"]', "class") or ""))
+
     check_support(pg, "landing", 2)
     check("landing: hero support link", pg.is_visible(".hero-support"))
-    check("landing: accurate solution wording",
-          "720 worked solutions" in pg.inner_text("body") and
-          "720 fully solved problems" not in pg.inner_text("body"))
     check("landing: no fake footer links",
           len(pg.query_selector_all('.foot-grid a[href="#"]')) == 0)
     check("landing: colophon rendered",
@@ -74,178 +94,230 @@ with sync_playwright() as p:
     internal = set(pg.eval_on_selector_all(
         'a[href$=".html"]', "els => els.map(e => e.getAttribute('href'))"))
     broken = [h for h in sorted(internal)
-              if not pg.request.get(
-                  f"http://127.0.0.1:{PORT}/{h.lstrip('/')}").ok]
+              if not pg.request.get(f"http://127.0.0.1:{PORT}/{h.lstrip('/')}").ok]
     check("landing: every internal page link resolves", not broken, broken)
-    check("landing: math rendered",
+    check("landing: math rendered in feature ledger",
           len(pg.query_selector_all(".fmath .katex")) >= 4)
-    # filter by volume
+
+    # Filter by volume
     pg.click('.chip[data-vol="4"]')
-    pg.wait_for_timeout(400)
-    check("landing: volume filter", len(pg.query_selector_all(".ch-card")) == 12)
-    # theme toggle
+    pg.wait_for_timeout(250)
+    check("landing: volume filter (Vol IV = 12 chapters)",
+          len(pg.query_selector_all(".ch-card")) == 12)
+    pg.click('.chip[data-vol="5"]')
+    pg.wait_for_timeout(250)
+    check("landing: volume filter (Vol V = 8 chapters)",
+          len(pg.query_selector_all(".ch-card")) == 8)
+
+    # Theme toggle light -> dark -> light
     pg.click("[data-theme-toggle]")
-    pg.wait_for_timeout(300)
-    check("landing: theme toggle",
-          pg.get_attribute("html", "data-theme") == "light")
+    pg.wait_for_timeout(250)
+    check("landing: theme toggles to dark (Obsidian Atelier)",
+          pg.get_attribute("html", "data-theme") == "dark")
     pg.click("[data-theme-toggle]")
     pg.wait_for_timeout(200)
+    check("landing: theme toggles back to light",
+          pg.get_attribute("html", "data-theme") == "light")
 
     # ------------------------------------------------------------- search
     pg.keyboard.press("/")
-    pg.wait_for_timeout(400)
+    pg.wait_for_timeout(350)
     check("search: modal opens", pg.is_visible("#searchModal"))
     pg.fill("#searchInput", "Cayley-Hamilton")
-    pg.wait_for_timeout(700)
-    n = len(pg.query_selector_all(".sr"))
-    check("search: results for Cayley-Hamilton", n > 0, n)
+    pg.wait_for_timeout(500)
+    check("search: results for Cayley-Hamilton",
+          len(pg.query_selector_all(".sr")) > 0)
     pg.fill("#searchInput", "Black-Scholes PDE")
-    pg.wait_for_timeout(700)
+    pg.wait_for_timeout(500)
     check("search: results for Black-Scholes PDE",
           len(pg.query_selector_all(".sr")) > 0)
     pg.fill("#searchInput", "engineering students")
-    pg.wait_for_timeout(500)
+    pg.wait_for_timeout(450)
     check("search: result labelled by card",
           "worked example" in pg.inner_text("#searchResults .sr-kind").lower(),
           pg.inner_text("#searchResults .sr-kind"))
+    pg.fill("#searchInput", "3Blue1Brown")
+    pg.wait_for_timeout(450)
+    check("search: indexes Part II Video Curriculum",
+          len(pg.query_selector_all(".sr")) > 0)
     pg.keyboard.press("Escape")
-    pg.wait_for_timeout(300)
+    pg.wait_for_timeout(250)
     check("search: closes on escape", not pg.is_visible("#searchModal"))
 
     # ------------------------------------------------------------- reader
-    pg.goto(f"http://127.0.0.1:{PORT}/reader.html", wait_until="networkidle")
-    pg.wait_for_timeout(1500)
+    pg.goto(f"http://127.0.0.1:{PORT}/reader.html#ch1", wait_until="networkidle")
+    pg.wait_for_timeout(1100)
     check("reader: chapter heading", len(pg.query_selector_all(".ch-head h1")) == 1)
+    check("reader: Ch 1 Motivation Box rendered",
+          pg.is_visible(".ch-intro-box") and "Bedrock" in pg.inner_text(".ch-intro-box"))
     check_support(pg, "reader", 1)
-    check("reader: treatise has 89 sections",
-          pg.evaluate("window.TREATISE.meta.stats.sections") == 89)
-    check("reader: 720 worked solutions",
-          pg.evaluate("window.TREATISE.meta.stats.examples + window.TREATISE.meta.stats.problems") == 720)
+    check("reader: treatise has 121 sections",
+          pg.evaluate("window.TREATISE.meta.stats.sections") == 121)
+    check("reader: 808 worked solutions",
+          pg.evaluate("window.TREATISE.meta.stats.examples + window.TREATISE.meta.stats.problems") == 808)
+    check("reader: 16 figures in treatise metadata",
+          pg.evaluate("window.TREATISE.meta.stats.figures") == 16)
     check("reader: toc entries", len(pg.query_selector_all(".toc a")) > 100)
     check("reader: katex spans", len(pg.query_selector_all(".katex")) > 30)
     check("reader: section headings", len(pg.query_selector_all(".sec-head")) >= 4)
     check("reader: theorem card", len(pg.query_selector_all(".tcard.theorem")) >= 1)
-    # deep link
-    pg.goto(f"http://127.0.0.1:{PORT}/reader.html#ch17", wait_until="networkidle")
-    pg.wait_for_timeout(1400)
-    check("reader: deep link to chapter 17",
-          "17" in pg.inner_text(".ch-head h1") or
-          "Stochastic" in pg.inner_text(".ch-head h1"))
-    # Part II of the PDF is a video-link table, not treatise content.
+    check("reader: Ch 1 tier dividers restored",
+          len(pg.query_selector_all(".tier")) >= 3)
+    check("reader: paired video strip present",
+          pg.is_visible(".ch-videos-strip"))
+
+    # Chapter filter bar (Examples / All)
+    pg.click('[data-ch-filter="example"]')
+    pg.wait_for_timeout(250)
+    vis_ex = len(pg.query_selector_all(".tcard.ex:not(.hide)"))
+    vis_pr = len(pg.query_selector_all(".tcard.prob:not(.hide)"))
+    check("reader: chapter filter isolates examples", vis_ex == 6 and vis_pr == 0, (vis_ex, vis_pr))
+    pg.click('[data-ch-filter="all"]')
+    pg.wait_for_timeout(200)
+
+    # Chapter 14: Symbol Decoder + Figure 5 + Clean Theorem 14.1 + Tier 4
+    pg.goto(f"http://127.0.0.1:{PORT}/reader.html#ch14", wait_until="networkidle")
+    pg.wait_for_timeout(1100)
+    check("reader: Ch 14 Symbol Decoder table rendered",
+          pg.is_visible(".sym-table") and len(pg.query_selector_all(".sym-table tbody tr")) == 4)
+    check("reader: Ch 14 Figure 5 rendered & loaded",
+          pg.evaluate("document.querySelector('.fig-plate img')?.naturalWidth > 1000"))
+    check("reader: Ch 14 Theorem 14.1 clean & Tier 4 restored",
+          "Eckart" in pg.inner_text(".tcard.theorem") and
+          any("Tier 4" in el.inner_text() for el in pg.query_selector_all(".tier")))
+
+    # Chapter 22: Master Rosetta Stone + 30 Folded Final Exam cards
     pg.goto(f"http://127.0.0.1:{PORT}/reader.html#ch22", wait_until="networkidle")
-    pg.wait_for_timeout(1400)
+    pg.wait_for_timeout(1100)
     heads = pg.eval_on_selector_all(
         ".sec-head h2", "els => els.map(e => e.textContent.trim())")
+    check("reader: chapter 22 has Master Rosetta Stone table",
+          "rosetta stone" in pg.inner_text(".sym-table-wrap").lower())
     check("reader: chapter 22 has exactly two sections", len(heads) == 2, heads)
     check("reader: chapter 22 section numbers",
           all(h.startswith(p) for h, p in zip(heads, ["22.1", "22.2"])), heads)
     check("reader: chapter 22 part B is 20 problems",
           "20 Advanced" in heads[1] and "22.30" in heads[1], heads)
-    # next / prev
+    exam_cards = pg.query_selector_all(".tcard.exam")
+    check("reader: chapter 22 has 30 exam cards", len(exam_cards) == 30, len(exam_cards))
+    all_folded = all("open" not in (c.get_attribute("class") or "") and
+                     c.query_selector(".tcard-toggle") is not None for c in exam_cards)
+    check("reader: all 30 exam solutions start collapsed with toggle", all_folded)
+    exam_cards[0].query_selector(".tcard-toggle").click()
+    pg.wait_for_timeout(250)
+    check("reader: exam 22.1 solution reveals on click",
+          exam_cards[0].query_selector(".tcard-solution").is_visible())
+
+    # Volume V checks: Ch. 25 (Fig 13), Ch. 27 (Fig 14), Ch. 28 (Fig 15), Ch. 30 (Fig 16 + Kalman Theorem)
+    for ch_n, fig_label, kw in [
+        (25, "Figure 13", "Euler"),
+        (27, "Figure 14", "Residue"),
+        (28, "Figure 15", "Stokes"),
+        (30, "Figure 16", "Kalman"),
+    ]:
+        pg.goto(f"http://127.0.0.1:{PORT}/reader.html#ch{ch_n}", wait_until="networkidle")
+        pg.wait_for_timeout(700)
+        check(f"reader: Vol V Ch. {ch_n} loads {fig_label} & theorem",
+              "VOLUME V" in pg.inner_text(".ch-head .vol-pill").upper() and
+              pg.evaluate("document.querySelector('.fig-plate img')?.naturalWidth > 1000") and
+              kw in pg.inner_text(".tcard.theorem"))
+
+    # Next / Prev + Expand All + Mark Read
     pg.goto(f"http://127.0.0.1:{PORT}/reader.html#ch17", wait_until="networkidle")
-    pg.wait_for_timeout(1200)
-    pg.click("#nextCh")
     pg.wait_for_timeout(900)
+    pg.click("#nextCh")
+    pg.wait_for_timeout(700)
     check("reader: next chapter", "18" in pg.inner_text(".ch-head .vol-pill"))
-    # collapsible card: the statement is always visible, only the solution folds
-    card = pg.query_selector(".tcard")
-    if card:
-        statement = card.query_selector(".tcard-statement")
-        check("reader: statement always visible",
-              statement is not None and len(statement.inner_text().strip()) > 20)
-        toggle = card.query_selector(".tcard-toggle")
-        check("reader: card has solution control", toggle is not None)
-        if toggle:
-            toggle.click()
-            pg.wait_for_timeout(300)
-            check("reader: card toggles", "open" in (card.get_attribute("class") or ""))
-            solution = card.query_selector(".tcard-solution")
-            check("reader: solution visible after toggle",
-                  solution is not None and solution.is_visible())
-            toggle.click()
-            pg.wait_for_timeout(200)
-            check("reader: card collapses",
-                  "open" not in (card.get_attribute("class") or ""))
-    # a graded problem expands to reveal its solution
-    pg.goto(f"http://127.0.0.1:{PORT}/reader.html#ch11", wait_until="networkidle")
-    pg.wait_for_timeout(1200)
-    prob = pg.query_selector(".tcard.prob")
-    if prob:
-        check("reader: problems start collapsed",
-              "open" not in (prob.get_attribute("class") or ""))
-        prob.query_selector(".tcard-toggle").click()
-        pg.wait_for_timeout(400)
-        body = prob.query_selector(".tcard-solution")
-        check("reader: problem reveals solution",
-              body is not None and body.is_visible() and len(body.inner_text().strip()) > 40)
     pg.click("#toggleAll")
-    pg.wait_for_timeout(500)
-    open_count = len(pg.query_selector_all(".tcard.open"))
-    check("reader: expand all", open_count > 5, open_count)
-    # rail + progress
+    pg.wait_for_timeout(400)
+    check("reader: expand all", len(pg.query_selector_all(".tcard.open")) > 5)
     check("reader: rail items", len(pg.query_selector_all("#railList a")) >= 3)
-    # mark read
     pg.click("#markRead")
     pg.wait_for_timeout(200)
     check("reader: mark read", "✓" in pg.inner_text("#markRead"))
 
-    # --------------------------------------------------------------- lab
+    # --------------------------------------------------------------- lab (8 instruments)
     pg.goto(f"http://127.0.0.1:{PORT}/lab.html", wait_until="networkidle")
-    pg.wait_for_timeout(1500)
+    pg.wait_for_timeout(1000)
     check("lab: plotter canvas", pg.query_selector("#pCanvas") is not None)
-    check("lab: readout populated",
-          "f(x" in pg.inner_text("#pReadout"))
+    check("lab: readout populated", "f(x" in pg.inner_text("#pReadout"))
     check_support(pg, "lab", 1)
-    pg.click(".search-trigger")
-    pg.wait_for_timeout(300)
-    check("lab: search modal opens", pg.is_visible("#searchModal"))
-    pg.fill("#searchInput", "Cayley-Hamilton")
-    pg.wait_for_timeout(700)
-    check("lab: search returns results",
-          len(pg.query_selector_all("#searchResults .sr")) > 0)
-    pg.keyboard.press("Escape")
-    pg.wait_for_timeout(300)
-    check("lab: search closes on escape", not pg.is_visible("#searchModal"))
-    for t in ["riemann", "descent", "option", "prob", "linalg"]:
+    # Regression test: Signed Area toggle must NOT throw ReferenceError
+    pg.click('[data-pane="plot"] [data-tg="area"]')
+    pg.wait_for_timeout(250)
+    check("lab: signed area toggle works without error",
+          "on" in (pg.get_attribute('[data-pane="plot"] [data-tg="area"]', "class") or ""))
+
+    for t in ["riemann", "descent", "option", "prob", "linalg", "fourier", "gbm"]:
         pg.click(f'.tab[data-tab="{t}"]')
-        pg.wait_for_timeout(700)
-        check(f"lab: {t} pane visible",
-              pg.is_visible(f'.tabpane[data-pane="{t}"]'))
-    # interactive: change the function
+        pg.wait_for_timeout(450)
+        check(f"lab: {t} pane visible", pg.is_visible(f'.tabpane[data-pane="{t}"]'))
+    check("lab: GBM Monte Carlo vs Black-Scholes readout populated",
+          "Black–Scholes" in pg.inner_text("#gReadout"))
+
+    # Expression parser check
     pg.click('.tab[data-tab="plot"]')
-    pg.wait_for_timeout(500)
+    pg.wait_for_timeout(350)
     pg.fill("#pFn", "x^2 - 4")
-    pg.wait_for_timeout(700)
+    pg.wait_for_timeout(500)
     check("lab: expression parser",
           "2 · x" in pg.inner_text("#pReadout") or "2x" in pg.inner_text("#pReadout"),
           pg.inner_text("#pReadout")[:80])
 
+    # ----------------------------------------------------------- curriculum
+    pg.goto(f"http://127.0.0.1:{PORT}/curriculum.html", wait_until="networkidle")
+    pg.wait_for_timeout(800)
+    check_support(pg, "curriculum", 1)
+    check("curriculum: 7 progressive stages rendered",
+          len(pg.query_selector_all("#currStages .stage-block")) == 7)
+    check("curriculum: 50 subtopics rendered",
+          len(pg.query_selector_all(".sub-row")) == 50)
+    vid_links = pg.query_selector_all(".vid-link")
+    check("curriculum: 149 direct YouTube watch links",
+          len(vid_links) == 149, len(vid_links))
+    all_yt = all("youtube.com/watch?v=" in (v.get_attribute("href") or "") for v in vid_links)
+    check("curriculum: every video link is an exact youtube.com/watch URL", all_yt)
+    check("curriculum: Stage 8 Cross-Domain Synthesis table rendered",
+          len(pg.query_selector_all(".synth-table tbody tr")) == 6)
+    # Mark first subtopic completed and verify progress bar updates
+    pg.click('.sub-check[data-check="1.1"]')
+    pg.wait_for_timeout(200)
+    check("curriculum: mastery checkbox persists progress",
+          "1 / 50" in pg.inner_text("#currProgress"))
+    pg.click('.sub-check[data-check="1.1"]')
+
     # ----------------------------------------------------------- glossary
     pg.goto(f"http://127.0.0.1:{PORT}/glossary.html", wait_until="networkidle")
-    pg.wait_for_timeout(900)
+    pg.wait_for_timeout(800)
     check_support(pg, "glossary", 1)
-    check("glossary: concepts", len(pg.query_selector_all("#gTerms .card")) > 50)
+    check("glossary: 112 concepts rendered",
+          len(pg.query_selector_all("#gTerms .g-entry")) == 112)
+    check("glossary: KaTeX rendered inside concept definitions",
+          len(pg.query_selector_all("#gTerms .katex")) > 150)
     pg.click('.chip[data-mode="formulas"]')
-    pg.wait_for_timeout(500)
-    check("glossary: formulas", len(pg.query_selector_all("#gFormulas .katex")) > 20)
+    pg.wait_for_timeout(450)
+    check("glossary: 58 formulas rendered in KaTeX",
+          len(pg.query_selector_all("#gFormulas .formula-card")) == 58 and
+          len(pg.query_selector_all("#gFormulas .katex")) >= 58)
     pg.click('.chip[data-mode="theorems"]')
-    pg.wait_for_timeout(500)
-    check("glossary: theorem index", len(pg.query_selector_all("#gTheorems .card")) == 21)
+    pg.wait_for_timeout(450)
+    check("glossary: 29 theorem index rows",
+          len(pg.query_selector_all("#gTheorems .g-theorem")) == 29)
     pg.click('.chip[data-mode="terms"]')
-    pg.wait_for_timeout(300)
-    before_filter = len(pg.query_selector_all("#gTerms .card"))
+    pg.wait_for_timeout(250)
+    before_filter = len(pg.query_selector_all("#gTerms .g-entry"))
     pg.fill("#gSearch", "Black")
-    pg.wait_for_timeout(500)
-    after_filter = len(pg.query_selector_all("#gTerms .card"))
-    check("glossary: filter", 0 < after_filter < before_filter,
+    pg.wait_for_timeout(350)
+    after_filter = len(pg.query_selector_all("#gTerms .g-entry"))
+    check("glossary: filter works", 0 < after_filter < before_filter,
           f"{after_filter} of {before_filter}")
 
-    # --------------------------------------------------- mobile reading tools
+    # --------------------------------------------------- mobile (all 5 pages)
     mobile = b.new_page(viewport={"width": 390, "height": 844})
     mobile.on("pageerror", lambda e: errors.append(("mobile", str(e))))
-    mobile.goto(f"http://127.0.0.1:{PORT}/reader.html#ch1", wait_until="networkidle")
-    mobile.wait_for_timeout(900)
-    check("mobile: no horizontal overflow",
+    mobile.goto(f"http://127.0.0.1:{PORT}/reader.html#ch14", wait_until="networkidle")
+    mobile.wait_for_timeout(700)
+    check("mobile: reader ch14 zero horizontal overflow",
           mobile.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth") == 0)
     check("mobile: statements visible while collapsed",
           mobile.evaluate("""() => [...document.querySelectorAll('.tcard-statement')]
@@ -253,29 +325,28 @@ with sync_playwright() as p:
     check("mobile: toc hidden initially",
           mobile.get_attribute("#toc", "aria-hidden") == "true")
     mobile.click("#tocToggle")
-    mobile.wait_for_timeout(300)
+    mobile.wait_for_timeout(250)
     check("mobile: toc opens", mobile.get_attribute("#toc", "aria-hidden") == "false")
     check("mobile: expand-all available in toc", mobile.is_visible("#tocExpand"))
     mobile.click("#tocExpand")
-    mobile.wait_for_timeout(400)
+    mobile.wait_for_timeout(350)
     check("mobile: expand all from toc",
-          len(mobile.query_selector_all(".tcard.open")) > 5,
-          len(mobile.query_selector_all(".tcard.open")))
+          len(mobile.query_selector_all(".tcard.open")) > 5)
     mobile.keyboard.press("Escape")
-    mobile.wait_for_timeout(250)
+    mobile.wait_for_timeout(200)
     check("mobile: toc closes on escape",
           mobile.get_attribute("#toc", "aria-hidden") == "true")
-    for path in ["index", "lab", "glossary"]:
+    for path in ["index", "lab", "curriculum", "glossary"]:
         mobile.goto(f"http://127.0.0.1:{PORT}/{path}.html", wait_until="networkidle")
-        mobile.wait_for_timeout(700)
-        check(f"mobile: {path} has no horizontal overflow",
+        mobile.wait_for_timeout(600)
+        check(f"mobile: {path} zero horizontal overflow",
               mobile.evaluate("document.documentElement.scrollWidth - "
                               "document.documentElement.clientWidth") == 0)
     mobile.close()
 
     # ----------------------------------------------------------- print view
     pg.goto(f"http://127.0.0.1:{PORT}/reader.html#ch1", wait_until="networkidle")
-    pg.wait_for_timeout(700)
+    pg.wait_for_timeout(600)
     pg.emulate_media(media="print")
     pg.wait_for_timeout(250)
     check("print: white paper", pg.evaluate(

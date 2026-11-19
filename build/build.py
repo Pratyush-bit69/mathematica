@@ -234,10 +234,14 @@ def main():
                 "label": "Detailed Step-by-Step Solution",
                 "runs": md_runs(text)}
 
-    def exam_block(num, title, question, solution):
-        return {"type": "exam", "num": num, "title": title,
+    def exam_block(num, title, question, sol_text):
+        out = [{"type": "exam", "num": num, "title": title,
                 "open": False,
-                "runs": md_runs(question)}
+                "runs": md_runs(question)}]
+        if sol_text:
+            out.append({"type": "solution", "label": "Step-by-Step Solution",
+                        "runs": md_runs(sol_text)})
+        return out
     overrides = {
         "2.5": [
             example("2.1", "Argand Locus of a Purely Imaginary Quotient"),
@@ -4201,6 +4205,14 @@ def main():
                  "sign if $m_{i}$ is even."),
         ],
     }
+    for k in list(overrides.keys()):
+        flat = []
+        for item in overrides[k]:
+            if isinstance(item, list):
+                flat.extend(item)
+            else:
+                flat.append(item)
+        overrides[k] = flat
     for c in chapters:
         for s in c["sections"]:
             if s["num"] in overrides:
@@ -6946,6 +6958,17 @@ def main():
                      if b.get("num") == "14.6")
     sec["blocks"] = sec["blocks"][:i_tier + 1] + sec["blocks"][j_problem:]
 
+    # Apply complete syllabus fidelity enhancements: chapter openers/tables,
+    # all 12 PDF figures, clean Volume IV theorems + Tier 4 headers, Ch 1-10
+    # Tier 1-3 dividers, and clean solutions for remaining garbled problems.
+    from enhancements import apply_enhancements
+    apply_enhancements(chapters)
+
+    # Append Volume V (Chapters 23-30): Pure Math, Discrete Structures,
+    # Complex/Functional Analysis, Topology/Lie Groups, PDEs/Game Theory & Time Series.
+    from volume5 import append_volume5
+    append_volume5(volumes, chapters)
+
     # Normalize the common PDF glyph that KaTeX has no text-mode metric
     # for. Sigma and omega collapse to the same math symbol here.
     ohm_sign = "Ω"
@@ -6959,14 +6982,16 @@ def main():
     stats = {
         "chapters": len(chapters),
         "sections": sum(len(c["sections"]) for c in chapters),
-        "theorems": sum(1 for _, bl in doc_blocks for b in bl
-                        if b["type"] == "theorem"),
-        "examples": sum(1 for _, bl in doc_blocks for b in bl
-                        if b["type"] == "example"),
-        "problems": sum(1 for _, bl in doc_blocks for b in bl
-                        if b["type"] in ("problem", "exam")),
-        "displays": sum(1 for _, bl in doc_blocks for b in bl
-                        if b["type"] == "display"),
+        "theorems": sum(1 for c in chapters for s in c["sections"]
+                        for b in s["blocks"] if b["type"] == "theorem"),
+        "examples": sum(1 for c in chapters for s in c["sections"]
+                        for b in s["blocks"] if b["type"] == "example"),
+        "problems": sum(1 for c in chapters for s in c["sections"]
+                        for b in s["blocks"] if b["type"] in ("problem", "exam")),
+        "displays": sum(1 for c in chapters for s in c["sections"]
+                        for b in s["blocks"] if b["type"] == "display"),
+        "figures": sum(1 for c in chapters for s in c["sections"]
+                       for b in s["blocks"] if b["type"] == "figure"),
         "pages": len(pages),
     }
 

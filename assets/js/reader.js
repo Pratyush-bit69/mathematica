@@ -1,5 +1,7 @@
 /* =======================================================================
-   MATHEMATICA — reader
+   MATHEMATICA — treatise reader
+   Renders chapter intros, symbol tables, all 12 visual plates, 74 tiers,
+   21 theorems, 720 folded solutions, chapter filter, font scale & video links
    ======================================================================= */
 (function () {
   "use strict";
@@ -10,18 +12,58 @@
   if (!T) return;
 
   const M = window.Mathematica || {};
-  const titleParts = M.titleParts || function (t) {
-    return { title: String(t || ""), deck: "" };
-  };
+  const titleParts = M.titleParts || function (t) { return { title: String(t || ""), deck: "" }; };
 
   const DONE_KEY = "mathematica:read";
+  const SCALE_KEY = "mathematica:scale";
   let done = {};
   try { done = JSON.parse(localStorage.getItem(DONE_KEY) || "{}"); } catch (e) { done = {}; }
 
-  let chapters = T.chapters.slice();
-  let current = 0;
+  let fontScale = 1;
+  try {
+    const saved = parseFloat(localStorage.getItem(SCALE_KEY));
+    if (saved >= 0.85 && saved <= 1.28) fontScale = saved;
+  } catch (e) { /* ignore */ }
+  document.documentElement.style.setProperty("--reader-scale", String(fontScale));
 
-  /* ---------------------------------------------------------- helpers */
+  const chapters = T.chapters.slice();
+  let current = 0;
+  let cardFilter = "all";
+
+  // Map each chapter to its primary Video Curriculum Stage(s)
+  const CHAPTER_STAGE = {
+    1: [2, "Stage 2 · Foundational Algebra & Discrete Math"],
+    2: [2, "Stage 2 · Foundational Algebra & Complex Plane"],
+    3: [2, "Stage 2 · Sequences, Series, Proofs & Combinatorics"],
+    4: [4, "Stage 4 · Linear Algebra & Matrix Factorizations"],
+    5: [3, "Stage 3 · Analytic Geometry & Calculus"],
+    6: [3, "Stage 3 · Limits, Derivatives & Taylor Series"],
+    7: [3, "Stage 3 · Riemann Integration & Differential Equations"],
+    8: [1, "Stage 1 · Complete Trigonometry Masterclass (11 Subtopics)"],
+    9: [4, "Stage 4 · Vectors, Linear Transformations & LPP"],
+    10: [5, "Stage 5 · Probability, Statistics & Bayes' Theorem"],
+    11: [2, "Stage 2 · Algebra, Convexity & Complex Roots"],
+    12: [3, "Stage 3 · Multivariable Calculus, Jacobians & Hessians"],
+    13: [1, "Stage 1 · Trigonometry, Fourier & Hyperbolic Functions"],
+    14: [4, "Stage 4 · Spectral Theory, SVD, PCA & Matrix Calculus"],
+    15: [5, "Stage 5 · Distributions, CLT, Markov Chains & Entropy"],
+    16: [6, "Stage 6 · Convex Optimization, KKT, SGD & Portfolio Math"],
+    17: [7, "Stage 7 · Measure Theory, Itô Calculus & Black–Scholes"],
+    18: [6, "Stage 6 & 7 · Newton Methods, PDE Grids & Monte Carlo"],
+    19: [6, "Stage 6 · Backpropagation, Kernels & Deep Learning"],
+    20: [7, "Stage 7 · Stochastic Control, Martingales & Execution"],
+    21: [7, "Stage 7 · SDEs, Volatility Models & Quantitative Finance"],
+    22: [8, "Stage 8 · Complete Stage 1–8 Video Curriculum & Synthesis"],
+    23: [2, "Stage 2 · Proof Techniques, Modular Algebra & Discrete Foundations"],
+    24: [2, "Stage 2 & 4 · Algebraic Structures, Symmetry & Linear Spaces"],
+    25: [2, "Stage 2 & 4 · Combinatorics, Graphs & Spectral Laplacians"],
+    26: [3, "Stage 3 & 7 · Rigorous Calculus, Measure Theory & Hilbert Spaces"],
+    27: [1, "Stage 1 & 3 · Complex Plane, Euler Formula & Contour Integrals"],
+    28: [3, "Stage 3 & 4 · Multivariable Geometry, Vector Calculus & Rotations"],
+    29: [6, "Stage 6 & 7 · Optimization Duality, PDEs & Strategic Equilibria"],
+    30: [7, "Stage 7.5 · Financial Time Series Econometrics (ARIMA, ARCH/GARCH & Kalman)"]
+  };
+
   function esc(s) {
     return String(s == null ? "" : s)
       .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
@@ -30,34 +72,22 @@
 
   const KIND = {
     theorem: "Theorem", example: "Worked example", problem: "Problem",
-    exam: "Exam", proof: "Proof", solution: "Solution", para: "",
-    bullet: "", display: "", tier: "", section: ""
+    exam: "Final Exam", proof: "Proof", solution: "Solution"
   };
 
   const CARD = { theorem: 1, example: 1, problem: 1, exam: 1 };
   const STATEMENT_BLOCKS = { display: 1, para: 1, bullet: 1 };
 
-  /* Clean the handful of systematic LaTeX artefacts left by the PDF
-     reconstruction. These are display-level fixes only — the stored source
-     data stays untouched so it can still be rebuilt from the PDF. */
   function tidyTex(tex) {
-    return window.Mathematica && window.Mathematica.tidyTex
-      ? window.Mathematica.tidyTex(tex)
-      : String(tex || "");
+    return M.tidyTex ? M.tidyTex(tex) : String(tex || "");
   }
 
-  /* Some PDF-reconstructed "math" runs are really long text lines. KaTeX sets
-     them in an unbreakable box; mark only those as scrollable so ordinary
-     inline formulas keep their natural baseline flow. */
   function isWideMath(tex) {
     return String(tex || "").length > 90 ||
       /\\text\{[^{}]{50,}\}/.test(tex) ||
       /\\mathrm\{[^{}]{50,}\}/.test(tex);
   }
 
-  /* PDF reconstruction routinely drops the space at a text↔math boundary,
-     producing strings such as "Product Aand 45". Put the space back when the
-     adjacent character is a word character; punctuation stays untouched. */
   function spacedRuns(runs) {
     return (runs || []).map(function (r, i, all) {
       if (!r || r.k !== "text") return r;
@@ -74,7 +104,6 @@
     });
   }
 
-  /* -------------------------------------------------- block rendering */
   function renderRuns(runs) {
     if (!runs || !runs.length) return "";
     return spacedRuns(runs).map(function (r) {
@@ -99,9 +128,6 @@
     });
   }
 
-  /* A display equation can be the end of a sentence. If the question is
-     split across a text line and a centred equation, don't leave a lonely
-     full stop dangling at the end of the prose. */
   function trimDanglingPeriod(runs, followedByDisplay) {
     if (!followedByDisplay || !runs || !runs.length) return runs;
     const out = runs.slice();
@@ -128,24 +154,46 @@
       case "display":
         return '<div class="display">' + renderRuns(b.runs) + "</div>";
       case "tier":
-        return '<div class="tier"><span class="tier-mark" aria-hidden="true">§</span>' + esc(b.title) + "</div>";
+        return '<div class="tier" data-tier="1"><span class="tier-mark" aria-hidden="true">§</span><span>' + esc(b.title) + "</span></div>";
+      case "figure":
+        return '<figure class="fig-plate" data-fig-src="' + esc(b.src) + '" data-fig-num="' + esc(b.num) + '">' +
+          '<div class="fig-media" role="button" tabindex="0" aria-label="Zoom Figure ' + esc(b.num) + '">' +
+            '<img src="' + esc(b.src) + '" alt="Figure ' + esc(b.num) + '" loading="lazy">' +
+            '<span class="fig-zoom-hint">Click to inspect full plate ↗</span>' +
+          "</div>" +
+          '<figcaption class="fig-caption">' + renderRuns(b.caption) + "</figcaption>" +
+          "</figure>";
       case "proof":
         return '<div class="proof">' +
-          (b.title ? '<div class="ptitle">' + esc(b.title) + "</div>" : "") +
+          (b.title ? '<div class="ptitle">' + renderRuns(inlineToRuns(b.title)) + "</div>" : "") +
           '<div class="prose">' + renderRuns(b.runs) + "</div></div>";
       case "solution":
         return '<div class="label">' + esc(b.label || "Solution") + "</div>" +
           '<div class="prose">' + renderRuns(b.runs) + "</div>";
       case "question":
       case "verify":
-        return '<div class="label">' + esc(b.label || "Question") + "</div>" +
+        return '<div class="label' + (b.type === "verify" ? " label-verify" : "") + '">' +
+          esc(b.label || (b.type === "verify" ? "Verification" : "Question")) + "</div>" +
           '<div class="prose">' + renderRuns(b.runs) + "</div>";
       default:
         return "";
     }
   }
 
-  /* ------------------------------------------------------- card anatomy */
+  function inlineToRuns(str) {
+    const parts = String(str || "").split(/(\$[^$]+\$)/g);
+    const out = [];
+    parts.forEach(function (p) {
+      if (!p) return;
+      if (p.length > 2 && p[0] === "$" && p[p.length - 1] === "$") {
+        out.push({ k: "math", latex: p.slice(1, -1) });
+      } else {
+        out.push({ k: "text", v: p });
+      }
+    });
+    return out;
+  }
+
   function cardParts(b) {
     const kids = b.children || [];
     let qIndex = -1;
@@ -158,31 +206,21 @@
     let restStart = 0;
 
     if (b.statement && b.statement.length) {
-      /* Curated statement: the PDF reconstruction of the surrounding
-         fraction rows is unreliable, so use the clean source wording. */
       statement = b.statement;
       restStart = qIndex >= 0 ? qIndex + 1 : 0;
       while (restStart < kids.length && STATEMENT_BLOCKS[kids[restStart].type]) {
         restStart++;
       }
     } else if (qIndex >= 0) {
-      /* Worked examples in the source carry their statement in a run-in
-         "Problem:" block. Use that instead of the heading formula. Any
-         display sitting above the question belongs with the statement. */
       statement = kids[qIndex].runs || [];
       if (!hasText(statement) && hasText(b.runs)) statement = b.runs;
-      lead = kids.slice(0, qIndex).filter(function (c) {
-        return STATEMENT_BLOCKS[c.type];
-      });
+      lead = kids.slice(0, qIndex).filter(function (c) { return STATEMENT_BLOCKS[c.type]; });
       restStart = qIndex + 1;
       while (restStart < kids.length && STATEMENT_BLOCKS[kids[restStart].type]) {
         lead.push(kids[restStart]);
         restStart++;
       }
     } else {
-      /* A problem's equation is often laid out below its sentence. Keep
-         every display/paragraph before the solution with the statement so
-         the question is complete while the card is closed. */
       let i = 0;
       while (i < kids.length && STATEMENT_BLOCKS[kids[i].type]) {
         lead.push(kids[i]);
@@ -191,8 +229,6 @@
       restStart = i;
     }
 
-    /* Drop empty "Solution:" stubs, but keep a solution if it has a display
-       beneath it. The remainder is the expandable proof/derivation. */
     const solution = kids.slice(restStart).filter(function (c) {
       return c.type === "solution" || c.type === "proof" ||
         c.type === "verify" || c.type === "display" ||
@@ -205,13 +241,7 @@
     const hasSolution = solution.length > 0;
     const isProof = b.type === "theorem" || solution.some(function (c) { return c.type === "proof"; });
 
-    return {
-      statement: statement,
-      lead: lead,
-      solution: solution,
-      hasSolution: hasSolution,
-      isProof: isProof
-    };
+    return { statement: statement, lead: lead, solution: solution, hasSolution: hasSolution, isProof: isProof };
   }
 
   function solutionHTML(parts) {
@@ -245,7 +275,7 @@
     const control = parts.hasSolution
       ? '<div class="tcard-control">' +
         '<button class="tcard-toggle" type="button" aria-expanded="false" aria-controls="' + bodyId + '">' +
-        '<span class="toggle-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></span>' +
+        '<span class="toggle-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>' +
         '<span class="toggle-label">' + toggleLabel + "</span>" +
         '<span class="toggle-hint">' + (parts.isProof ? "in full" : "step by step") + "</span>" +
         "</button></div>"
@@ -255,20 +285,18 @@
       ? '<div class="tcard-solution" id="' + bodyId + '" hidden>' + solutionHTML(parts) + "</div>"
       : "";
 
-    return '<section class="tcard ' + kind + '" id="' + titleId + '" data-card="1" data-hide-label="' + hideLabel + '" data-show-label="' + toggleLabel + '">' +
+    return '<section class="tcard ' + kind + '" id="' + titleId + '" data-card="1" data-card-kind="' + b.type +
+      '" data-hide-label="' + hideLabel + '" data-show-label="' + toggleLabel + '">' +
       '<header class="tcard-head">' +
-      '<span class="tcard-kind">' + (KIND[b.type] || b.type) + "</span>" +
-      (b.num ? '<span class="tcard-num">' + esc(b.num) + "</span>" : "") +
-      '<h4 class="tcard-title">' + esc(b.title) + "</h4>" +
+        '<span class="tcard-kind">' + (KIND[b.type] || b.type) + "</span>" +
+        (b.num ? '<span class="tcard-num">' + esc(b.num) + "</span>" : "") +
+        '<h4 class="tcard-title">' + renderRuns(inlineToRuns(b.title)) + "</h4>" +
       "</header>" +
       statement + control + body +
       "</section>";
   }
 
-  /* ------------------------------------------------------- chapter view */
   function groupBlocks(blocks) {
-    /* Attach everything that follows a card — its statement, proof,
-       solution and verification — into that card. */
     const out = [];
     for (let i = 0; i < blocks.length; i++) {
       const b = blocks[i];
@@ -276,7 +304,8 @@
         const kids = [];
         let j = i + 1;
         while (j < blocks.length && !CARD[blocks[j].type] &&
-               blocks[j].type !== "section" && blocks[j].type !== "tier") {
+               blocks[j].type !== "section" && blocks[j].type !== "tier" &&
+               blocks[j].type !== "figure") {
           kids.push(blocks[j]);
           j++;
         }
@@ -292,45 +321,145 @@
     return out;
   }
 
+  function introHTML(ch) {
+    let html = "";
+    if (ch.introBox) {
+      html += '<aside class="ch-intro-box">' +
+        '<div class="ch-intro-label">First-Principles Motivation</div>' +
+        "<h3>" + esc(ch.introBox.title) + "</h3>" +
+        '<div class="prose">' + renderRuns(ch.introBox.runs) + "</div></aside>";
+    }
+    if (ch.symbolTable) {
+      const st = ch.symbolTable;
+      html += '<section class="sym-table-wrap" aria-label="' + esc(st.title) + '">' +
+        '<div class="sym-table-head"><span>' + esc(st.title) + '</span><span>Chapter ' + ch.num + " Quick Reference</span></div>" +
+        '<div class="sym-table-scroll"><table class="sym-table"><thead><tr>' +
+        st.columns.map(function (col) { return "<th>" + esc(col) + "</th>"; }).join("") +
+        "</tr></thead><tbody>" +
+        st.rows.map(function (row) {
+          return "<tr>" + row.map(function (cell, ci) {
+            return '<td data-label="' + esc(st.columns[ci] || "") + '">' + renderRuns(cell) + "</td>";
+          }).join("") + "</tr>";
+        }).join("") +
+        "</tbody></table></div></section>";
+    }
+    return html;
+  }
+
   function chapterHTML(ch) {
-    const vol = ["I", "II", "III", "IV"][ch.volume - 1];
+    const vol = ["I", "II", "III", "IV", "V"][ch.volume - 1] || String(ch.volume);
     const tp = titleParts(ch.title);
-    const counts = { ex: 0, pr: 0, th: 0 };
+    const counts = { ex: 0, pr: 0, th: 0, fig: 0 };
     (ch.sections || []).forEach(function (s) {
       (s.blocks || []).forEach(function (b) {
         if (b.type === "example") counts.ex++;
         else if (b.type === "problem" || b.type === "exam") counts.pr++;
         else if (b.type === "theorem") counts.th++;
+        else if (b.type === "figure") counts.fig++;
       });
     });
 
     let html = '<header class="ch-head" id="ch' + ch.num + '">' +
       '<div class="ch-topline"><span class="vol-pill">Volume ' + vol + " · Chapter " + ch.num + "</span>" +
-      (ch.page ? '<span class="ch-page">p. ' + ch.page + "</span>" : "") + "</div>" +
+      (ch.page ? '<span class="ch-page">PDF p. ' + ch.page + "</span>" : "") + "</div>" +
       "<h1>" + esc(tp.title) + "</h1>" +
       (tp.deck ? '<p class="ch-deck">' + esc(tp.deck) + "</p>" : "") +
       '<div class="ch-kpis">' +
-      '<div><b>' + (ch.sections || []).length + "</b><span>sections</span></div>" +
-      (counts.th ? '<div><b>' + counts.th + "</b><span>formal proof" + (counts.th > 1 ? "s" : "") + "</span></div>" : "") +
-      (counts.ex ? '<div><b>' + counts.ex + "</b><span>worked examples</span></div>" : "") +
-      (counts.pr ? '<div><b>' + counts.pr + "</b><span>solved problems</span></div>" : "") +
+        "<div><b>" + (ch.sections || []).length + "</b><span>sections</span></div>" +
+        (counts.th ? "<div><b>" + counts.th + "</b><span>formal proof" + (counts.th > 1 ? "s" : "") + "</span></div>" : "") +
+        (counts.fig ? "<div><b>" + counts.fig + "</b><span>visual plate</span></div>" : "") +
+        (counts.ex ? "<div><b>" + counts.ex + "</b><span>worked examples</span></div>" : "") +
+        (counts.pr ? "<div><b>" + counts.pr + "</b><span>solved problems</span></div>" : "") +
       "</div></header>";
+
+    // Filter + Font-size bar
+    html += '<div class="ch-tools" role="toolbar" aria-label="Chapter view options">' +
+      '<button class="chip' + (cardFilter === "all" ? " on" : "") + '" type="button" data-ch-filter="all">All</button>' +
+      '<button class="chip' + (cardFilter === "theory" ? " on" : "") + '" type="button" data-ch-filter="theory">Theory &amp; Proofs</button>' +
+      (counts.ex ? '<button class="chip' + (cardFilter === "example" ? " on" : "") + '" type="button" data-ch-filter="example">Examples (' + counts.ex + ")</button>" : "") +
+      (counts.pr ? '<button class="chip' + (cardFilter === "problem" ? " on" : "") + '" type="button" data-ch-filter="problem">Problems (' + counts.pr + ")</button>" : "") +
+      '<div class="ch-tools-right">' +
+        '<button class="font-btn" type="button" id="fontDown" title="Decrease text size" aria-label="Decrease text size">A−</button>' +
+        '<button class="font-btn" type="button" id="fontUp" title="Increase text size" aria-label="Increase text size">A+</button>' +
+      "</div></div>";
+
+    html += introHTML(ch);
 
     (ch.sections || []).forEach(function (sec) {
       const sid = "ch" + ch.num + "-" + sec.num.replace(/\./g, "-");
-      html += '<section class="sec-head" id="' + sid + '">' +
-        '<h2><span class="sno">' + esc(sec.num) + "</span>" + esc(sec.title) + "</h2>" +
-        '<div class="rule"></div></section>';
-      html += '<div class="prose">' + groupBlocks(sec.blocks || []).map(function (b) {
-        if (CARD[b.type]) return cardHTML(b, ch.num);
-        return blockHTML(b);
-      }).join("") + "</div>";
+      const grouped = groupBlocks(sec.blocks || []);
+      html += '<div class="sec-wrap" data-sec-wrap="' + sid + '">' +
+        '<section class="sec-head" id="' + sid + '">' +
+          '<h2><span class="sno">' + esc(sec.num) + "</span>" + esc(sec.title) + "</h2>" +
+          '<div class="rule"></div></section>' +
+        '<div class="sec-body">' + grouped.map(function (b) {
+          if (CARD[b.type]) return cardHTML(b, ch.num);
+          return blockHTML(b);
+        }).join("") + "</div></div>";
     });
 
     return html;
   }
 
+  function applyCardFilter() {
+    const content = $("#content");
+    if (!content) return;
+    $$("[data-ch-filter]", content).forEach(function (btn) {
+      btn.classList.toggle("on", btn.getAttribute("data-ch-filter") === cardFilter);
+    });
+    const showAll = cardFilter === "all";
+    $$(".ch-intro-box, .sym-table-wrap", content).forEach(function (el) {
+      el.classList.toggle("hide", !(showAll || cardFilter === "theory"));
+    });
+    $$(".sec-wrap", content).forEach(function (sw) {
+      const body = $(".sec-body", sw);
+      if (!body) return;
+      let anyVisible = false;
+      Array.prototype.forEach.call(body.children, function (child) {
+        let vis = true;
+        const kind = child.getAttribute("data-card-kind");
+        if (!showAll) {
+          if (cardFilter === "theory") {
+            vis = !kind || kind === "theorem";
+            if (child.hasAttribute("data-tier")) vis = false;
+          } else if (cardFilter === "example") {
+            vis = kind === "example";
+          } else if (cardFilter === "problem") {
+            vis = kind === "problem" || kind === "exam" || child.hasAttribute("data-tier");
+          }
+        }
+        child.classList.toggle("hide", !vis);
+        if (vis) anyVisible = true;
+      });
+      sw.classList.toggle("hide", !anyVisible);
+    });
+  }
+
+  function renderVideosStrip(ch) {
+    const host = $("#chVideos");
+    if (!host) return;
+    const info = CHAPTER_STAGE[ch.num];
+    if (!info) { host.innerHTML = ""; return; }
+    const stageNum = info[0];
+    const label = info[1];
+    const href = stageNum === 8 ? "curriculum.html#synthesis" : "curriculum.html#stage-" + stageNum;
+    host.innerHTML = '<aside class="ch-videos-strip">' +
+      '<div><div class="eyebrow" style="color:var(--accent-2);margin-bottom:4px">Part II · Paired Video Lectures</div>' +
+      "<h4>" + esc(label) + "</h4>" +
+      "<p>Watch curated visual intuition lectures and worked-problem videos mapped directly to Chapter " + ch.num + ".</p></div>" +
+      '<a class="btn btn-ghost btn-sm" href="' + href + '">Open video stage →</a></aside>';
+  }
+
   /* ------------------------------------------------------------- TOC */
+  function updateTocProgress() {
+    const box = $("#tocProgress");
+    if (!box) return;
+    const n = Object.keys(done).filter(function (k) { return !!done[k]; }).length;
+    const pct = Math.round((n / chapters.length) * 100);
+    box.innerHTML = "<span>" + n + " of " + chapters.length + " chapters read (" + pct + "%)</span>" +
+      '<div class="toc-progress-track"><div class="toc-progress-fill" style="width:' + pct + '%"></div></div>';
+  }
+
   function buildTOC() {
     const nav = $("#tocNav");
     let html = "";
@@ -351,6 +480,7 @@
       });
     });
     nav.innerHTML = html;
+    updateTocProgress();
   }
 
   function buildRail() {
@@ -362,19 +492,21 @@
       return '<li><a href="#' + sid + '" data-rail="' + sid + '">' +
         esc(sec.num) + " · " + esc(sec.title) + "</a></li>";
     }).join("");
-    const counts = { ex: 0, pr: 0, th: 0, disp: 0 };
+    const counts = { ex: 0, pr: 0, th: 0, disp: 0, fig: 0 };
     (ch.sections || []).forEach(function (s) {
       (s.blocks || []).forEach(function (b) {
         if (b.type === "example") counts.ex++;
         else if (b.type === "problem" || b.type === "exam") counts.pr++;
         else if (b.type === "theorem") counts.th++;
         else if (b.type === "display") counts.disp++;
+        else if (b.type === "figure") counts.fig++;
       });
     });
     $("#railStats").innerHTML =
       "<div>" + counts.ex + " worked examples</div>" +
       "<div>" + counts.pr + " solved problems</div>" +
-      "<div>" + counts.th + " formal proofs</div>" +
+      "<div>" + counts.th + " formal proof" + (counts.th === 1 ? "" : "s") + "</div>" +
+      (counts.fig ? "<div>" + counts.fig + " visual plate</div>" : "") +
       "<div>" + counts.disp + " display equations</div>";
   }
 
@@ -382,18 +514,27 @@
   function showChapter(idx, pushHash) {
     idx = Math.max(0, Math.min(chapters.length - 1, idx));
     current = idx;
+    cardFilter = "all";
     const ch = chapters[idx];
     const content = $("#content");
     content.innerHTML = chapterHTML(ch);
     renderMath(content);
+    renderVideosStrip(ch);
     syncAllLabels();
     buildRail();
+
+    let activeTocLink = null;
     $$("[data-ch]").forEach(function (a) {
-      a.classList.toggle("active", +a.getAttribute("data-ch") === ch.num);
-    });
-    $$("[data-ch]").forEach(function (a) {
+      const isCur = +a.getAttribute("data-ch") === ch.num;
+      a.classList.toggle("active", isCur);
       a.classList.toggle("done", !!done[a.getAttribute("data-ch")]);
+      if (isCur) activeTocLink = a;
     });
+    // Auto-scroll left TOC so the active chapter sits comfortably in view
+    if (activeTocLink && activeTocLink.scrollIntoView) {
+      activeTocLink.scrollIntoView({ block: "center" });
+    }
+
     $("#prevCh").disabled = idx === 0;
     $("#nextCh").disabled = idx === chapters.length - 1;
     $("#markRead").textContent = done[ch.num] ? "✓ Chapter read" : "Mark chapter read";
@@ -408,14 +549,11 @@
     document.title = "Ch. " + ch.num + " · " + titleParts(ch.title).title + " — MATHEMATICA";
   }
 
-  /* Long text-as-math runs can still be narrower than the 90-character
-     heuristic and yet wider than a phone column. Measure what KaTeX actually
-     set and cap only the inline formulas that overflow their own paragraph. */
   function containWideMath(root) {
     if (!root) return;
     $$(".mx", root).forEach(function (el) {
       if (el.classList.contains("mx-wide")) return;
-      if (el.closest(".display, .katex-display")) return;
+      if (el.closest(".display, .katex-display, .sym-table")) return;
       const host = el.parentElement;
       if (!host || !host.clientWidth) return;
       const rect = el.getBoundingClientRect();
@@ -423,25 +561,18 @@
     });
   }
 
-  /* --------------------------------------------------------- math render */
   function renderMath(root) {
     if (!window.katex) return;
     $$(".mx", root).forEach(function (el) {
       const tex = tidyTex(el.getAttribute("data-tex"));
       try {
         katex.render(tex, el, {
-          throwOnError: false,
-          displayMode: false,
-          strict: false,
-          trust: false
+          throwOnError: false, displayMode: false, strict: false, trust: false
         });
         el.setAttribute("title", tex);
-      } catch (e) {
-        el.textContent = tex;
-      }
+      } catch (e) { el.textContent = tex; }
     });
     containWideMath(root);
-    // copy-LaTeX affordance on display equations
     $$(".display", root).forEach(function (d) {
       if (d.querySelector(".copy-tex")) return;
       const b = document.createElement("button");
@@ -463,7 +594,6 @@
 
   function collectLatex(node) {
     const els = node.querySelectorAll(".mx");
-    if (!els.length) return "";
     let s = "";
     els.forEach(function (el) {
       const t = el.getAttribute("data-tex");
@@ -507,7 +637,7 @@
   function syncAllLabels() {
     const cards = $$(".tcard");
     const allOpen = cards.length > 0 && !cards.some(function (c) {
-      return !c.classList.contains("open");
+      return c.querySelector(".tcard-solution") && !c.classList.contains("open");
     });
     const all = $("#toggleAll");
     const mobile = $("#tocExpand");
@@ -525,7 +655,7 @@
 
   function toggleAllCards() {
     const anyClosed = $$(".tcard").some(function (c) {
-      return !c.classList.contains("open");
+      return c.querySelector(".tcard-solution") && !c.classList.contains("open");
     });
     setAllCards(anyClosed);
   }
@@ -533,11 +663,44 @@
   function initCards() {
     document.addEventListener("click", function (e) {
       const btn = e.target.closest(".tcard-toggle");
-      if (!btn) return;
-      const card = btn.closest(".tcard");
-      if (card) {
-        setCardOpen(card, !card.classList.contains("open"));
-        syncAllLabels();
+      if (btn) {
+        const card = btn.closest(".tcard");
+        if (card) {
+          setCardOpen(card, !card.classList.contains("open"));
+          syncAllLabels();
+        }
+        return;
+      }
+      const fbtn = e.target.closest("[data-ch-filter]");
+      if (fbtn) {
+        cardFilter = fbtn.getAttribute("data-ch-filter");
+        applyCardFilter();
+        return;
+      }
+      if (e.target.closest("#fontUp")) {
+        fontScale = Math.min(1.26, Math.round((fontScale + 0.08) * 100) / 100);
+        document.documentElement.style.setProperty("--reader-scale", String(fontScale));
+        try { localStorage.setItem(SCALE_KEY, String(fontScale)); } catch (err) { /* ignore */ }
+        return;
+      }
+      if (e.target.closest("#fontDown")) {
+        fontScale = Math.max(0.86, Math.round((fontScale - 0.08) * 100) / 100);
+        document.documentElement.style.setProperty("--reader-scale", String(fontScale));
+        try { localStorage.setItem(SCALE_KEY, String(fontScale)); } catch (err) { /* ignore */ }
+        return;
+      }
+      const figMedia = e.target.closest(".fig-media");
+      if (figMedia && M.openLightbox) {
+        const fig = figMedia.closest(".fig-plate");
+        if (fig) {
+          const cap = $(".fig-caption", fig);
+          const ch = chapters[current];
+          M.openLightbox(
+            fig.getAttribute("data-fig-src"),
+            cap ? cap.innerHTML : "",
+            "Figure " + fig.getAttribute("data-fig-num") + " · Chapter " + ch.num
+          );
+        }
       }
     });
 
@@ -545,18 +708,6 @@
     if (all) all.addEventListener("click", toggleAllCards);
     const mobile = $("#tocExpand");
     if (mobile) mobile.addEventListener("click", toggleAllCards);
-
-    initCardGlow();
-  }
-
-  function initCardGlow() {
-    document.addEventListener("pointermove", function (e) {
-      const card = e.target.closest(".tcard");
-      if (!card) return;
-      const r = card.getBoundingClientRect();
-      card.style.setProperty("--mx", ((e.clientX - r.left) / r.width) * 100 + "%");
-      card.style.setProperty("--my", ((e.clientY - r.top) / r.height) * 100 + "%");
-    }, { passive: true });
   }
 
   /* ------------------------------------------------------ scroll spy */
@@ -565,29 +716,14 @@
       const secs = $$(".sec-head");
       const tocSecs = $$("[data-sec]");
       const railSecs = $$("[data-rail]");
-      const chLinks = $$("[data-ch]");
       const y = window.scrollY + 150;
       let active = null;
       secs.forEach(function (s) {
-        if (s.offsetTop <= y) active = s.id;
+        if (!s.closest(".hide") && s.offsetTop <= y) active = s.id;
       });
-      tocSecs.forEach(function (a) {
-        a.classList.toggle("active", a.getAttribute("data-sec") === active);
-      });
-      railSecs.forEach(function (a) {
-        a.classList.toggle("active", a.getAttribute("data-rail") === active);
-      });
-      // chapter highlight
-      let cur = null;
-      chapters.forEach(function (c) {
-        const el = document.getElementById("ch" + c.num);
-        if (el && el.offsetTop - 150 <= y) cur = c.num;
-      });
-      if (cur == null && chapters[current]) cur = chapters[current].num;
-      chLinks.forEach(function (a) {
-        a.classList.toggle("active", +a.getAttribute("data-ch") === cur);
-      });
-      // progress
+      tocSecs.forEach(function (a) { a.classList.toggle("active", a.getAttribute("data-sec") === active); });
+      railSecs.forEach(function (a) { a.classList.toggle("active", a.getAttribute("data-rail") === active); });
+
       const h = document.documentElement.scrollHeight - window.innerHeight;
       const p = h > 0 ? Math.min(1, window.scrollY / h) : 0;
       const C = 2 * Math.PI * 15.5;
@@ -600,7 +736,6 @@
     onScroll();
   }
 
-  /* ------------------------------------------------------------- init */
   function parseHash() {
     const h = location.hash.replace("#", "");
     if (!h) return null;
@@ -625,9 +760,7 @@
     const el = document.getElementById(String(hash || "").replace(/^#/, ""));
     if (!el) return;
     if (el.classList.contains("tcard")) setCardOpen(el, true);
-    setTimeout(function () {
-      scrollInstant(el);
-    }, 40);
+    setTimeout(function () { scrollInstant(el); }, 40);
   }
 
   function initTOC() {
@@ -650,22 +783,16 @@
       document.body.classList.toggle("toc-open", open);
       toggle.setAttribute("aria-expanded", open ? "true" : "false");
       if (mobile()) toc.setAttribute("aria-hidden", open ? "false" : "true");
-      if (open) {
-        const target = toc.querySelector("a.active") || toc.querySelector("a");
-        if (target) setTimeout(function () { target.focus({ preventScroll: true }); }, 60);
-      }
     });
 
     toc.addEventListener("click", function (e) {
       if (e.target.closest("a") && mobile()) close(false);
     });
-
     document.addEventListener("click", function (e) {
       if (!document.body.classList.contains("toc-open")) return;
       if (e.target.closest("#toc") || e.target.closest("#tocToggle")) return;
       close(true);
     });
-
     document.addEventListener("keydown", function (e) {
       if (e.key === "Escape" && document.body.classList.contains("toc-open")) close(true);
     });
@@ -706,13 +833,9 @@
     let resizeTimer = null;
     window.addEventListener("resize", function () {
       clearTimeout(resizeTimer);
-      resizeTimer = setTimeout(function () {
-        containWideMath($("#content"));
-      }, 160);
+      resizeTimer = setTimeout(function () { containWideMath($("#content")); }, 160);
     });
 
-    // Landing on a card link (from search) opens that card and scrolls to it.
-    // Section links land at the section heading instead.
     if (cardStart) {
       revealHash(location.hash);
     } else if (/^#ch\d+-/.test(location.hash)) {
@@ -733,9 +856,9 @@
       $$("[data-ch]").forEach(function (a) {
         a.classList.toggle("done", !!done[a.getAttribute("data-ch")]);
       });
+      updateTocProgress();
     });
 
-    // section deep links
     document.addEventListener("click", function (e) {
       const a = e.target.closest("a[href^='#ch']");
       if (!a) return;

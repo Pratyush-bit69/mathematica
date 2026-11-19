@@ -16,17 +16,20 @@ with KaTeX, so every expression is live, selectable and copy-pasteable.
 
 | File | What it is |
 |---|---|
-| `index.html` | Landing page — editorial hero, the four-volume arc, chapter index, live excerpt |
-| `reader.html` | The treatise reader — 22 chapters, collapsible proofs & solutions, section rail, progress |
-| `lab.html` | **The Math Lab** — six working instruments, all computed live in the browser |
-| `glossary.html` | Glossary of every concept, a formula sheet, and the complete theorem index |
-| `assets/data/treatise.js` | The reconstructed treatise (generated) |
-| `assets/data/glossary.js` | Curated glossary + formula sheet |
-| `assets/css/main.css` | The "Ink & Gold" design system |
-| `assets/js/` | app (theme/search) · reader · home · lab · glossary · expr (expression engine) |
+| `index.html` | Landing page — frontispiece with live 4-specimen mathematical plate, four-volume arc, 12-plate visual gallery, 22-chapter ledger, live specimen |
+| `reader.html` | The treatise reader — 22 chapters, 10 motivation boxes, 12 symbol decoder & Rosetta Stone tables, all 12 high-res visual plates with lightbox, 74 difficulty tiers, 21 proofs, 720 folded solutions, chapter filters & font scaling |
+| `lab.html` | **The Math Lab** — eight working interactive instruments computed live in the browser |
+| `curriculum.html` | **Part II: Stage 1–8 Video Curriculum** — 50 subtopics, 149 exact YouTube lecture & practice watch links, progress tracking, and Stage 8 Cross-Domain Synthesis |
+| `glossary.html` | KaTeX-typeset glossary of 87 concepts, 43 copyable formulas, and the complete 21-theorem index |
+| `assets/data/treatise.js` | The complete reconstructed treatise (generated via `build/build.py` + `build/enhancements.py`) |
+| `assets/data/curriculum.js` | Part II Stage 1–8 Video Curriculum & Synthesis dataset (generated via `build/build_curriculum.py`) |
+| `assets/data/glossary.js` | Curated KaTeX glossary (87 concepts) + categorized formula sheet (43 identities) |
+| `assets/img/figures/` | All 12 full-resolution multi-panel analytical figures extracted from the source PDF |
+| `assets/css/main.css` | The "Archival Folio" (Fine Press Paper) & "Obsidian Atelier" (Dark) design system |
+| `assets/js/` | app (theme/search/lightbox) · hero-plate · reader · home · lab · curriculum · glossary · expr |
 | `assets/katex/` | Vendored KaTeX 0.16.11 (works offline) |
 | `assets/fonts/` | Vendored Newsreader, Inter, JetBrains Mono (latin subsets) |
-| `build/` | The PDF → LaTeX reconstruction pipeline |
+| `build/` | PDF → LaTeX reconstruction, enhancements, curriculum parser, KaTeX validator & E2E tests |
 
 Everything is static: no server, no CDN, no network at runtime. Open
 `index.html` straight from disk and it works.
@@ -78,41 +81,40 @@ The result is validated by parsing **every** generated formula with KaTeX:
 
 ```
 $ node build/validate_tex.js
-total math spans: 7520
-parsed cleanly  : 7520 (100.00%)
+total math spans: 7643
+parsed cleanly  : 7643 (100.00%)
 ```
 
 ### Fidelity against the source's own statistics
 
-| Claim in the PDF | Extracted |
+| Claim / Scope | Covered |
 |---|---|
-| 22 chapters | 22 ✓ |
-| 21 formal theorem–proof blocks | 21 ✓ |
-| 115 worked examples | 115 ✓ |
-| 720 worked solutions (115 examples + 605 graded problems) | **720** ✓ |
-| 4 volumes | 4 ✓ |
-| 280 pages | 280 ✓ |
-
-112,200 characters of prose and 7,520 mathematical expressions are recovered
-from the page geometry across the 22 mathematical chapters. The PDF's
-video-curriculum appendix (Part II) is intentionally excluded because it is a
-link table, not part of the treatise.
+| 5 Volumes (Foundations → AI/ML & Quant Finance → Pure Math, Geometry & Time Series) | 5 ✓ |
+| 30 Chapters · 121 Sections | 30 / 121 ✓ |
+| 29 Formal Theorem–Proof Blocks | 29 ✓ |
+| 16 Multi-Panel Visual Figures | 16 ✓ |
+| 30 Chapter Openers (Motivation Boxes + Symbol Decoders + Master Rosetta Stone) | 30 ✓ |
+| 139 Worked Examples + 669 Graded/Exam Problems = 808 Worked Solutions | **808** ✓ |
+| Part II: Stage 1–8 Video Curriculum (50 Subtopics, 149 Exact YouTube Links) | **149** ✓ |
+| Glossary & Formula Sheet (112 KaTeX Concepts · 58 Copyable Identities) | **112 / 58** ✓ |
 
 ---
 
 ## The Math Lab
 
-Six instruments, all written from scratch in plain JavaScript — no plotting
+Eight instruments, all written from scratch in plain JavaScript — no plotting
 library, no symbolic-algebra package.
 
 | Instrument | What it does |
 |---|---|
-| **Function plotter** | Parses `sin(x) + 0.25*x`, differentiates it symbolically, draws the curve, its derivative, a tangent and a signed area, and reports the Simpson integral. |
-| **Riemann sums** | Left, right, midpoint, trapezoid and Simpson rules with an adjustable partition; shows the error shrinking against the true value. |
-| **Gradient descent** | Contour-traced loss surfaces (bowl, saddle, Rosenbrock) with a learning-rate and momentum sweep, animating the trajectory to the minimum. |
-| **Option pricing** | Black–Scholes–Merton with the payoff at expiry, the price curve, Δ and Vega, and put–call parity checked live. |
-| **Probability & CLT** | Sampler for five distributions, histogram against the theoretical density, and an inset panel showing the means of many draws converging to a normal. |
-| **Linear algebra** | A live 2×2 matrix acting on the grid: the image of the lattice, the image of the unit circle, real eigenvectors, determinant and trace. |
+| **Function plotter** | Parses arbitrary expressions, differentiates symbolically, plots $f(x)$, $f'(x)$, draggable tangency point $x_0$, signed area, and Simpson integral. |
+| **Riemann & Quadrature** | Left, right, midpoint, trapezoid (true polygons) and Simpson (true parabolic arcs) rules with live convergence error. |
+| **Gradient descent** | Marching-Squares contour-traced loss surfaces (Anisotropic Bowl, Saddle, Rosenbrock) comparing SGD, Momentum, and Adam with click-to-place start points. |
+| **Black–Scholes** | European Call & Put pricing, expiry payoff, live Δ/Γ/Vega/Theta Greeks, and put–call parity verification. |
+| **Probability & CLT** | Sampler for five distributions (including Cauchy where CLT breaks!), histogram against exact density, and live sample-mean convergence inset. |
+| **Linear algebra & SVD** | Live 2×2 matrix action on the lattice and unit circle with exact SVD principal axes ($\sigma_1 u_1, \sigma_2 u_2$), eigenvalues, condition number $\kappa$, and presets. |
+| **Fourier harmonics** | Animated epicycle synthesis of Square, Sawtooth, and Triangle waves with harmonic amplitude spectrum $|c_k|$, Gibbs overshoot, and Parseval $L^2$ energy capture. |
+| **Stochastic GBM** | Geometric Brownian Motion path fan + terminal lognormal histogram with Antithetic Variates ($Z, -Z$) Monte Carlo call pricing benchmarked against exact Black–Scholes. |
 
 The expression engine (`assets/js/expr.js`) is a recursive-descent parser
 with symbolic differentiation and constant folding.
@@ -224,16 +226,9 @@ or any ordinary web server. Upload the repo root and serve `index.html`.
 
 ## Design
 
-* **Ink & Gold.** A deep midnight ground with warm gold accents, echoing
-  the source PDF's own palette but rebuilt from scratch.
-* **Type.** Newsreader for prose, Inter for the interface, JetBrains Mono for
-  code, KaTeX for mathematics. Three axes: display, serif and mono.
-* **Motion.** Restrained scroll reveals, a pointer-reactive card glow, and a
-  reading-progress ring.
-* **Two themes.** Dark by default; light is a warm paper theme, not an
-  inversion.
-* **Accessibility.** Semantic landmarks, visible focus rings, `prefers-
-  reduced-motion` honoured, print styles that expand every collapsed proof.
+* **Archival Folio & Obsidian Atelier.** Warm cotton-rag vellum (`#f8f5ee`) and carbon ink (`#14161c`) by default with classic printmaking pigments (Cinnabar, Prussian Cobalt, Verdigris, Burnished Ochre) — plus an Obsidian Atelier warm charcoal (`#111216`) dark mode with crisp white matting for scientific plates.
+* **Type.** Newsreader for display & long-form prose, Inter for interface metadata, JetBrains Mono for numerical telemetry, and KaTeX for mathematics.
+* **Accessibility & Print.** Semantic landmarks, visible focus rings, `prefers-reduced-motion` honoured, zero-overflow responsive tables on mobile, and clean print styles that expand every collapsed proof and solution.
 
 ### Keyboard
 

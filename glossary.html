@@ -1,26 +1,22 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#05080f">
+<meta name="theme-color" content="#f8f5ee">
 <meta name="google-site-verification" content="Qxw7-5E0NWfpiy3Khxi-ZcYpWDLisx03MhShbDnhLH8" />
 <title>Glossary &amp; Formula Sheet — MATHEMATICA</title>
-<meta name="description" content="A searchable glossary of every major concept in the treatise, a formula sheet of the identities that matter, and the complete index of formal theorems and their proofs.">
+<meta name="description" content="A KaTeX-typeset glossary of 112 major concepts across all five volumes, a copyable 58-identity formula sheet, and the complete index of 29 formal theorems and proofs.">
 <link rel="canonical" href="https://pratyush-bit69.github.io/mathematica/glossary.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="MATHEMATICA">
 <meta property="og:title" content="Glossary & Formula Sheet — MATHEMATICA">
-<meta property="og:description" content="A searchable glossary of every major concept in the treatise, a formula sheet, and the complete index of formal theorems and proofs.">
+<meta property="og:description" content="KaTeX-typeset glossary of 112 concepts, 58-identity formula sheet, and complete index of all 29 formal theorems.">
 <meta property="og:url" content="https://pratyush-bit69.github.io/mathematica/glossary.html">
-<meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="Glossary & Formula Sheet — MATHEMATICA">
-<meta name="twitter:description" content="A searchable glossary of every major concept in the treatise, a formula sheet, and the complete index of formal theorems and proofs.">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"MATHEMATICA","url":"https://pratyush-bit69.github.io/mathematica/","description":"A searchable glossary of every major concept in the treatise, a formula sheet, and the complete index of formal theorems and proofs.","inLanguage":"en"}</script>
 <link rel="stylesheet" href="assets/fonts/fonts.css">
 <link rel="stylesheet" href="assets/katex/katex.min.css">
 <link rel="stylesheet" href="assets/css/main.css">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f0b458'/%3E%3Ctext x='32' y='46' font-size='42' font-family='Georgia,serif' text-anchor='middle' fill='%230a0f1a'%3E%E2%88%AB%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='6' fill='%2314161c'/%3E%3Ctext x='32' y='46' font-size='40' font-family='Georgia,serif' text-anchor='middle' fill='%23f8f5ee'%3E%E2%88%AB%3C/text%3E%3C/svg%3E">
 </head>
 <body>
 
@@ -28,12 +24,14 @@
   <div class="nav-inner">
     <a class="brand" href="index.html">
       <span class="brand-mark">&sum;</span>
-      <span><b>MATHEMATICA</b> <span>· Glossary</span></span>
+      <span><b>MATHEMATICA</b> <span class="brand-sub">Glossary</span></span>
     </a>
-    <nav class="nav-links">
+    <nav class="nav-links" aria-label="Primary">
       <a href="index.html">Home</a>
       <a href="reader.html">Treatise</a>
       <a href="lab.html">Math Lab</a>
+      <a href="curriculum.html">Curriculum</a>
+      <a href="glossary.html" class="active">Glossary</a>
     </nav>
     <div class="nav-tools">
       <a class="nav-support" href="https://www.buymeachai.in/pratyush" target="_blank" rel="noopener noreferrer" title="Buy Pratyush a chai">
@@ -41,7 +39,7 @@
         <span>Buy a chai</span>
       </a>
       <button class="search-trigger" data-search-open>
-        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
         <span>Search</span><kbd>/</kbd>
       </button>
       <button class="icon-btn" data-theme-toggle aria-label="Toggle theme"><span data-theme-icon></span></button>
@@ -51,23 +49,24 @@
 
 <section class="page-head">
   <div class="wrap">
-    <div class="eyebrow">Reference</div>
+    <div class="eyebrow">Reference Index</div>
     <h1>Glossary &amp; Formula Sheet</h1>
     <p class="lede">
-      Every concept the treatise introduces, defined in one place, plus the
-      identities worth memorising and the index of all formal proofs.
+      Every major concept across all five volumes, precisely defined in live
+      KaTeX with direct chapter cross-links — plus a 58-identity copyable
+      formula sheet and the complete index of all 29 formal proofs.
     </p>
-    <div class="page-tools ch-toolbar" style="margin-bottom:0">
-      <button class="chip on" data-mode="terms">Concepts</button>
-      <button class="chip" data-mode="formulas">Formula sheet</button>
-      <button class="chip" data-mode="theorems">Theorem index</button>
+    <div class="page-tools">
+      <button class="chip on" data-mode="terms">Concepts (112)</button>
+      <button class="chip" data-mode="formulas">Formula Sheet (58)</button>
+      <button class="chip" data-mode="theorems">Theorem Index (29)</button>
       <span class="spacer"></span>
-      <input type="search" id="gSearch" class="g-search" placeholder="Filter concepts & formulas…" aria-label="Filter the glossary" autocomplete="off">
+      <input type="search" id="gSearch" class="g-search" placeholder="Filter concepts, formulas & theorems…" aria-label="Filter the glossary" autocomplete="off">
     </div>
   </div>
 </section>
 
-<section class="section" style="padding-top:8px">
+<section class="section section-plain" style="padding-top:34px">
   <div class="wrap">
     <div id="gTerms"></div>
     <div id="gFormulas" class="hide"></div>
@@ -75,7 +74,6 @@
   </div>
 </section>
 
-<!-- ============================================================ SUPPORT -->
 <section class="support-band" aria-labelledby="supportTitle">
   <div class="wrap">
     <div class="support-inner">
@@ -85,11 +83,10 @@
       <div class="support-copy">
         <div class="eyebrow">Support the work</div>
         <h2 id="supportTitle">Buy Pratyush a chai</h2>
-        <p>If this treatise has been useful to you, you can support its upkeep with a cup of chai. Every contribution helps keep the mathematics free and the next edition coming.</p>
+        <p>If this treatise has been useful to you, you can support its upkeep with a cup of chai.</p>
       </div>
       <a class="btn btn-support" href="https://www.buymeachai.in/pratyush" target="_blank" rel="noopener noreferrer">
-        Buy a chai
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg>
+        Buy a chai ↗
       </a>
     </div>
   </div>
@@ -97,9 +94,9 @@
 
 <footer class="footer">
   <div class="wrap">
-    <div class="foot-bottom" style="margin:0;border:0">
-      <span>Definitions distilled from the Unabridged Four-Volume Mathematical Treatise.</span>
-      <span><a class="link" href="reader.html">Read the proofs →</a></span>
+    <div class="foot-bottom" style="margin:0;border:0;padding-top:0">
+      <span>Definitions distilled and mathematically verified across all Five Volumes of MATHEMATICA.</span>
+      <span><a class="link" href="reader.html">Read the full proofs →</a></span>
     </div>
   </div>
 </footer>
@@ -108,7 +105,7 @@
   <div class="modal-box">
     <div class="modal-input">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
-      <input id="searchInput" type="text" placeholder="Search 22 chapters, 720 worked solutions, every proof…" autocomplete="off" spellcheck="false">
+      <input id="searchInput" type="text" placeholder="Search 30 chapters, 808 worked solutions, every proof…" autocomplete="off" spellcheck="false">
       <button class="icon-btn" data-search-close aria-label="Close">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
       </button>
@@ -122,6 +119,10 @@
     </div>
   </div>
 </div>
+
+<button class="scroll-top" aria-label="Back to top">
+  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+</button>
 
 <script src="assets/katex/katex.min.js"></script>
 <script src="assets/data/treatise.js"></script>
