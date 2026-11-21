@@ -32,6 +32,7 @@
 
   // Map each chapter to its primary Video Curriculum Stage(s)
   const CHAPTER_STAGE = {
+    0: [2, "Stage 2 · Foundational Algebra, Exponents & Proof Techniques"],
     1: [2, "Stage 2 · Foundational Algebra & Discrete Math"],
     2: [2, "Stage 2 · Foundational Algebra & Complex Plane"],
     3: [2, "Stage 2 · Sequences, Series, Proofs & Combinatorics"],
@@ -117,8 +118,7 @@
       if (/^\\bullet$/.test(tex.trim())) {
         return '<span class="run-bullet" aria-hidden="true">•</span>';
       }
-      return '<span class="mx' + (isWideMath(tex) ? " mx-wide" : "") +
-        '" data-tex="' + esc(tex) + '"></span>';
+      return '<span class="mx" data-tex="' + esc(tex) + '"></span>';
     }).join("");
   }
 
@@ -163,6 +163,24 @@
           "</div>" +
           '<figcaption class="fig-caption">' + renderRuns(b.caption) + "</figcaption>" +
           "</figure>";
+      case "intuition":
+        return '<aside class="ped-box ped-intuition">' +
+          '<div class="ped-label">Plain-English Intuition</div>' +
+          '<div class="prose">' + renderRuns(b.runs) + "</div></aside>";
+      case "walkthrough":
+        return '<aside class="ped-box ped-walk">' +
+          '<div class="ped-label">Inline Worked Walkthrough</div>' +
+          (b.title ? '<h4 class="ped-title">' + renderRuns(inlineToRuns(b.title)) + "</h4>" : "") +
+          '<ol class="ped-steps">' +
+          (b.steps || []).map(function (st, idx) {
+            return '<li><span class="ped-step-no" aria-hidden="true">' + (idx + 1) + '</span>' +
+              '<div class="prose ped-step-body">' + renderRuns(st) + "</div></li>";
+          }).join("") +
+          "</ol></aside>";
+      case "pitfall":
+        return '<aside class="ped-box ped-pitfall">' +
+          '<div class="ped-label">Common Pitfall &amp; Sanity Check</div>' +
+          '<div class="prose">' + renderRuns(b.runs) + "</div></aside>";
       case "proof":
         return '<div class="proof">' +
           (b.title ? '<div class="ptitle">' + renderRuns(inlineToRuns(b.title)) + "</div>" : "") +
@@ -305,7 +323,8 @@
         let j = i + 1;
         while (j < blocks.length && !CARD[blocks[j].type] &&
                blocks[j].type !== "section" && blocks[j].type !== "tier" &&
-               blocks[j].type !== "figure") {
+               blocks[j].type !== "figure" && blocks[j].type !== "intuition" &&
+               blocks[j].type !== "walkthrough" && blocks[j].type !== "pitfall") {
           kids.push(blocks[j]);
           j++;
         }
@@ -819,7 +838,7 @@
     const start = parseHash();
     const cardStart = parseCardHash(location.hash);
     let idx = 0;
-    if (start) {
+    if (start !== null) {
       idx = chapters.findIndex(function (c) { return c.num === start; });
       if (idx < 0) idx = 0;
     } else if (cardStart) {
@@ -896,7 +915,7 @@
         return;
       }
       const num = parseHash();
-      if (!num) return;
+      if (num === null) return;
       const ci = chapters.findIndex(function (c) { return c.num === num; });
       if (ci >= 0 && ci !== current) showChapter(ci, false);
     });

@@ -14,9 +14,9 @@
 
 <p>
   <a href="https://pratyush-bit69.github.io/mathematica/"><img src="https://img.shields.io/badge/Live_Site-Read_Now-14161c?style=for-the-badge" alt="Live Site" /></a>
-  <img src="https://img.shields.io/badge/Volumes_I%E2%80%93V-30_Chapters-b33224?style=for-the-badge" alt="5 Volumes 30 Chapters" />
-  <img src="https://img.shields.io/badge/KaTeX_Parsed-9%2C076%2F9%2C076_(100%25)-1d6b59?style=for-the-badge" alt="KaTeX 100%" />
-  <img src="https://img.shields.io/badge/Playwright_E2E-111%2F111_Passing-1b4d7e?style=for-the-badge" alt="E2E Passing" />
+  <a href="assets/pdf/MATHEMATICA_Complete_Treatise.pdf"><img src="https://img.shields.io/badge/Download_PDF_Book-Complete_Edition-b33224?style=for-the-badge" alt="Download Complete PDF Book" /></a>
+  <img src="https://img.shields.io/badge/Volumes_I%E2%80%93V-31_Chapters-1b4d7e?style=for-the-badge" alt="5 Volumes 31 Chapters" />
+  <img src="https://img.shields.io/badge/KaTeX_Parsed-11%2C689%2F11%2C689_(100%25)-1d6b59?style=for-the-badge" alt="KaTeX 100%" />
   <img src="https://img.shields.io/badge/Runtime-100%25_Offline_Static-5d6473?style=for-the-badge" alt="Offline Static" />
   <a href="https://www.buymeachai.in/pratyush"><img src="https://img.shields.io/badge/Support-Buy_Pratyush_a_Chai-8f6315?style=for-the-badge" alt="Buy Pratyush a Chai" /></a>
 </p>
@@ -45,9 +45,9 @@
 
 | Volumes | Chapters | Sections | Formal Proofs | Visual Plates | Worked Solutions | Curated Videos | KaTeX Fidelity |
 |:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| **5** | **30** | **121** | **29** | **16** | **808** | **149** | **100.00%** |
+| **5** | **31 (0–30)** | **126** | **30** | **16** | **819** | **149** | **100.00%** |
 
-Every concept is built from first principles without prerequisites. Every formula is **live, selectable, copy-pasteable KaTeX** — reconstructed directly from PDF glyph geometry for Volumes I–IV and authored from first principles for Volume V. Zero external CDNs, zero runtime servers, zero plotting libraries.
+Every concept is built from **zero prerequisites** (`Chapter 0` foundations through PhD-level topics) with **Plain-English Intuition**, **Inline Concrete Numerical Walkthroughs**, and **Common-Pitfall Warnings** inside all 71 theory sections. Every formula is **live, selectable, copy-pasteable KaTeX**, and the entire 5-volume treatise is compiled into a standalone [**Downloadable PDF Book (`assets/pdf/MATHEMATICA_Complete_Treatise.pdf`)**](assets/pdf/MATHEMATICA_Complete_Treatise.pdf).
 
 ---
 
@@ -78,18 +78,19 @@ Every concept is built from first principles without prerequisites. Every formul
 
 | Vol. | Title | Chapters | Focus & Core Pillars |
 |:---:|---|:---:|---|
-| **I** | **Foundations of Pure & Linear Algebra** | `Ch. 1–4` | Axiomatic Set Theory, Complex Numbers & Wavy-Curve Inequalities, Induction & Combinatorics, Matrices & Cayley–Hamilton |
+| **I** | **Foundations of Pure & Linear Algebra** | `Ch. 0–4` | Absolute Arithmetic, Exponents, Logs & Proof Literacy (Ch. 0), Axiomatic Set Theory, Complex Numbers & Wavy-Curve Inequalities, Induction & Combinatorics, Matrices & Cayley–Hamilton |
 | **II** | **Analytic Geometry & Calculus** | `Ch. 5–7` | Lines, Circles & Conics, Limits & Differential Calculus, Riemann Integration, Areas & First-Order ODEs |
 | **III** | **Trigonometry, Vectors & Probability** | `Ch. 8–10` | Complete Trig & Inverse Trig, 3D Vector Geometry & Linear Programming, Statistics, Bayes' Theorem & Foundational Probability |
 | **IV** | **Graduate AI, Machine Learning & Quantitative Finance** | `Ch. 11–22` | Fenchel Duality & LSE, Reverse-Mode Autodiff, Fourier, SVD & Matrix Calculus, Information Theory, KKT & AdamW, Itô Calculus & Black–Scholes, Crank–Nicolson & Monte Carlo, Transformers & FlashAttention, RLHF/PPO & Almgren–Chriss, Merton Jumps, Heston & Dupire, plus the **30-Problem Grand Synthesis Final Exam** |
 | **V** | **Pure Mathematics, Discrete Structures, Geometry & Time Series** | `Ch. 23–30` | Number Theory & Cryptography (RSA/ECC), Abstract Algebra & Galois Theory, Spectral Graph Theory & Max-Flow Min-Cut, Real & Functional Analysis (Banach/Hilbert/RKHS), Complex Analysis & Residues, Topology, Manifolds & Lie Groups ($SO(3)$), PDEs & Game Theory (Minimax/GANs/Kyle), Financial Time Series (ARMA/GARCH/Kalman/S4) |
 
 <details>
-<summary><strong>Expand full 30-chapter table of contents</strong></summary>
+<summary><strong>Expand full 31-chapter table of contents (Ch. 0–30)</strong></summary>
 
 <br />
 
 - **Volume I — Foundations of Pure & Linear Algebra**
+  0. Absolute Foundations: Arithmetic, Exponents, Algebra & Proof Literacy
   1. Sets, Relations & Functions
   2. Complex Numbers, Quadratics & Inequalities
   3. Induction, Combinatorics, Binomial Theorem & Series
@@ -151,11 +152,12 @@ All 12 original multi-panel figures from the source treatise plus 4 matching Vol
 
 | Page | Description |
 |---|---|
-| [`index.html`](index.html) | Editorial frontispiece with live **4-specimen interactive canvas** (Fourier Epicycles, Complex Roots of Unity, Spectral SVD, Stochastic GBM), 5-volume folio grid, 16-plate visual gallery, and 30-chapter ledger. |
-| [`reader.html`](reader.html) | Full 30-chapter treatise reader with motivation boxes, Symbol Decoder tables, inline zoomable figures, 74 difficulty tiers, folded solutions/proofs, chapter filters, `A−/A+` typography scaling, and paired video links. |
+| [`index.html`](index.html) | Editorial frontispiece with live **4-specimen interactive canvas** (Fourier Epicycles, Complex Roots of Unity, Spectral SVD, Stochastic GBM), Download PDF Book button, 5-volume folio grid, 16-plate visual gallery, and 31-chapter ledger. |
+| [`reader.html`](reader.html) | Full 31-chapter treatise reader (`Ch. 0–30`) with Plain-English Intuition, Inline Numerical Walkthroughs, Pitfall warnings, Symbol Decoders, inline zoomable figures, 75+ difficulty tiers, folded solutions/proofs, chapter filters, `A−/A+` typography scaling, and paired video links. |
+| [`assets/pdf/MATHEMATICA_Complete_Treatise.pdf`](assets/pdf/MATHEMATICA_Complete_Treatise.pdf) | **Complete A4 Downloadable PDF Book** — cover, full TOC, all 5 Volumes (Ch. 0–30), all 16 visual plates, all 819 worked solutions & proofs expanded, plus Appendix A Formula Sheet & Appendix B Glossary. |
 | [`lab.html`](lab.html) | **The Math Lab** — 8 interactive instruments written from scratch in pure JavaScript (zero external plotting libraries). |
 | [`curriculum.html`](curriculum.html) | **Part II: Stage 1–8 Video Curriculum** — 7 progressive stages, 50 granular subtopics, **149 exact YouTube lecture & practice links**, persistent mastery checkboxes, chapter cross-links, and the **Stage 8 Cross-Domain Synthesis** (AI/ML vs. Quant Finance). |
-| [`glossary.html`](glossary.html) | KaTeX-typeset dictionary of **112 concepts**, a **58-identity copyable LaTeX formula sheet**, and the direct-jump **29-theorem proof index**. |
+| [`glossary.html`](glossary.html) | KaTeX-typeset dictionary of **112 concepts**, a **58-identity copyable LaTeX formula sheet**, and the direct-jump **30-theorem proof index**. |
 
 ### The 8 Math Lab Instruments
 
@@ -209,10 +211,13 @@ python3 build/build.py            # → assets/data/treatise.js
 python3 build/build_curriculum.py # → assets/data/curriculum.js
 
 # 4. Validate every single mathematical expression with KaTeX
-node build/validate_tex.js        # → 9,076 / 9,076 parsed cleanly (100.00%)
+node build/validate_tex.js        # → 11,689 / 11,689 parsed cleanly (100.00%)
 
-# 5. Run the full Playwright E2E suite (desktop, dark/light, mobile 390px, print)
-python3 build/e2e.py              # → 111 / 111 checks passed, 0 console errors
+# 5. Compile the complete downloadable A4 PDF book
+python3 build/build_pdf.py        # → assets/pdf/MATHEMATICA_Complete_Treatise.pdf
+
+# 6. Run the full Playwright E2E suite (desktop, dark/light, mobile 390px, print)
+python3 build/e2e.py              # → all checks passed, 0 console errors
 ```
 
 <details>

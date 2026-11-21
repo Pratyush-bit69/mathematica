@@ -655,8 +655,13 @@ body.nav-open .nav-tray-inner { transform: none; }
 .hero-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 8px;
   margin-bottom: 24px;
+}
+.hero-actions .btn-lg {
+  height: 44px;
+  padding: 0 17px;
+  font-size: 13.5px;
 }
 
 .hero-meta-line {
@@ -1834,11 +1839,12 @@ body.nav-open .nav-tray-inner { transform: none; }
 
 .mx { display: inline; }
 .mx-wide {
-  display: inline-block;
+  display: block;
   max-width: 100%;
   overflow-x: auto;
   overflow-y: hidden;
-  vertical-align: baseline;
+  margin: 6px 0;
+  padding: 2px 0;
   scrollbar-width: none;
 }
 .mx-wide::-webkit-scrollbar { display: none; }
@@ -2872,5 +2878,87 @@ html[data-theme="dark"] .btn-support:hover { color: #fff; }
   .reader { display: block !important; max-width: none !important; padding: 0 !important; }
   .reader-main { padding: 0 !important; }
   .tcard-solution, .tcard-solution[hidden] { display: block !important; }
-  .tcard, .fig-plate, .sym-table-wrap, .ch-intro-box { break-inside: avoid; }
+.tcard, .fig-plate, .sym-table-wrap, .ch-intro-box { break-inside: avoid; }
+}
+
+/* ---- Inline Pedagogy Callouts (Intuition / Walkthrough / Pitfall) ---- */
+.ped-box {
+  margin: 20px 0 24px;
+  padding: 16px 20px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--accent-2);
+  border-radius: var(--r-xs);
+  background: var(--bg-elev);
+}
+.ped-label {
+  font-family: var(--sans);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+.ped-box .prose {
+  max-width: none;
+  font-size: 0.96em;
+  line-height: 1.72;
+}
+.ped-intuition {
+  border-left-color: var(--accent-2);
+  background: color-mix(in srgb, var(--accent-2-soft) 65%, var(--bg-elev));
+}
+.ped-intuition .ped-label { color: var(--accent-2); }
+
+.ped-walk {
+  border-left-color: var(--accent-3);
+  border-color: var(--line-strong);
+  border-left-width: 3px;
+  background: var(--bg-elev);
+}
+.ped-walk .ped-label { color: var(--accent-3); }
+.ped-title {
+  font-family: var(--serif);
+  font-size: 1.08rem;
+  font-weight: 600;
+  margin: 0 0 12px;
+  color: var(--fg);
+}
+.ped-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+.ped-steps li {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+.ped-step-no {
+  width: 24px;
+  height: 24px;
+  margin-top: 2px;
+  border-radius: var(--r-xs);
+  border: 1px solid var(--accent-3-line);
+  background: var(--accent-3-soft);
+  color: var(--accent-3);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+}
+.ped-step-body { min-width: 0; }
+
+.ped-pitfall {
+  border-left-color: var(--accent-4);
+  background: color-mix(in srgb, var(--accent-4-soft) 72%, var(--bg-elev));
+}
+.ped-pitfall .ped-label { color: var(--accent-4); }
+
+@media print {
+  .ped-box { break-inside: avoid; }
 }

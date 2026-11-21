@@ -32,10 +32,24 @@ function runs(list, where) {
 
 T.chapters.forEach(function (ch) {
   runs(ch.intro, "ch" + ch.num);
+  if (ch.introBox) runs(ch.introBox.runs, "ch" + ch.num + " [introBox]");
+  if (ch.symbolTable) {
+    (ch.symbolTable.rows || []).forEach(function (row, ri) {
+      row.forEach(function (cell, ci) {
+        runs(cell, "ch" + ch.num + " [symTable r" + ri + "c" + ci + "]");
+      });
+    });
+  }
   (ch.sections || []).forEach(function (s) {
     (s.blocks || []).forEach(function (b) {
       runs(b.runs, "ch" + ch.num + " §" + s.num);
       runs(b.statement, "ch" + ch.num + " §" + s.num + " [statement]");
+      if (b.caption) runs(b.caption, "ch" + ch.num + " §" + s.num + " [fig " + b.num + "]");
+      if (b.steps) {
+        b.steps.forEach(function (step, si) {
+          runs(step, "ch" + ch.num + " §" + s.num + " [walkthrough step " + (si + 1) + "]");
+        });
+      }
     });
   });
 });

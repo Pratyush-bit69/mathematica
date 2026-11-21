@@ -6969,6 +6969,15 @@ def main():
     from volume5 import append_volume5
     append_volume5(volumes, chapters)
 
+    # Prepend Chapter 0 (Absolute Foundations: Arithmetic, Exponents, Algebra & Proofs)
+    from chapter0 import prepend_chapter0
+    prepend_chapter0(volumes, chapters)
+
+    # Inject Plain-English Intuition, Concrete Numerical Walkthroughs & Common Pitfalls
+    # into every theory section of Chapters 1-30.
+    from apply_pedagogy import apply_pedagogy
+    apply_pedagogy(chapters)
+
     # Normalize the common PDF glyph that KaTeX has no text-mode metric
     # for. Sigma and omega collapse to the same math symbol here.
     ohm_sign = "Ω"
@@ -6978,6 +6987,10 @@ def main():
                 for r in b.get("runs", []):
                     if r.get("k") == "math":
                         r["latex"] = r["latex"].replace(ohm_sign, "\\Omega")
+                for st_runs in b.get("steps", []):
+                    for r in st_runs:
+                        if r.get("k") == "math":
+                            r["latex"] = r["latex"].replace(ohm_sign, "\\Omega")
 
     stats = {
         "chapters": len(chapters),

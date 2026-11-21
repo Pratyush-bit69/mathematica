@@ -76,7 +76,7 @@
         });
       });
       const isSpan = v.id === 5;
-      const shown = isSpan ? all : all.slice(0, 4);
+      const shown = (isSpan || v.id === 1) ? all : all.slice(0, 4);
       const more = all.length - shown.length;
       const pct = all.length ? Math.round((doneCount / all.length) * 100) : 0;
 
@@ -191,12 +191,12 @@
     { tag: "Rigour", t: "Proof-driven throughout",
       d: "Every theorem states its hypotheses, proves its claim line by line, and is immediately reused across the next chapters.",
       m: "\\text{Theorem } 1.1:\\; (A\\cup B)^{c}=A^{c}\\cap B^{c}" },
-    { tag: "Practice", t: "808 worked solutions across 4 tiers",
-      d: "139 worked examples and 669 graded problems arranged from warm-up drills to pure math, quant & AI research extensions — every derivation included.",
+    { tag: "Practice", t: "819 worked solutions across 4 tiers",
+      d: "142 worked examples and 677 graded problems arranged from warm-up drills to pure math, quant & AI research extensions — every derivation included.",
       m: "B_{n+1}=\\sum_{k=0}^{n}\\binom{n}{k}B_k" },
-    { tag: "Visuals", t: "16 plates & 20 symbol decoders",
-      d: "High-resolution multi-panel figures across all 5 volumes, plain-English symbol decoder tables, and the Chapter 22 Master Rosetta Stone.",
-      m: "\\int_{M} d\\omega = \\int_{\\partial M} \\omega, \\quad A = U\\Sigma V^{\\top}" },
+    { tag: "Pedagogy", t: "Plain-English intuition & walkthroughs",
+      d: "Every theory section opens with intuitive mental models, walks through a concrete numerical calculation step by step, and warns of common traps.",
+      m: "\\forall\\text{ section}:\\; \\text{Intuition} \\to \\text{Proof} \\to \\text{Walkthrough}" },
     { tag: "Quant & AI", t: "Built for engineers & researchers",
       d: "Spectral SVD, KKT duality, AdamW, Markowitz, Kelly, Heston stochastic volatility, Dupire local vol, and Black–Scholes.",
       m: "\\frac{\\partial V}{\\partial t}+\\tfrac12\\sigma^2S^2\\frac{\\partial^2V}{\\partial S^2}+rS\\frac{\\partial V}{\\partial S}=rV" },

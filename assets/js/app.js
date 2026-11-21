@@ -314,6 +314,12 @@
                   body: runsText(b.caption),
                   href: secHref
                 });
+              } else if (b.type === "walkthrough") {
+                if (b.title) prose.push(b.title);
+                (b.steps || []).forEach(function (st) {
+                  const t = runsText(st);
+                  if (t) prose.push(t);
+                });
               } else if (b.type !== "tier") {
                 const t = runsText(b.runs);
                 if (t) prose.push(t);

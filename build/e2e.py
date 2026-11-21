@@ -59,7 +59,10 @@ with sync_playwright() as p:
           pg.get_attribute("html", "data-theme") == "light")
     check("landing: stats rendered", len(pg.query_selector_all("#statStrip .stat")) == 6)
     check("landing: volume cards (5 volumes)", len(pg.query_selector_all(".vol")) == 5)
-    check("landing: chapter cards (30 chapters)", len(pg.query_selector_all(".ch-card")) == 30)
+    check("landing: chapter cards (31 chapters)", len(pg.query_selector_all(".ch-card")) == 31)
+    check("landing: Download PDF Book button present & downloadable",
+          pg.is_visible("#heroPdfBtn") and
+          pg.request.get(f"http://127.0.0.1:{PORT}/assets/pdf/MATHEMATICA_Complete_Treatise.pdf").body()[:5] == b"%PDF-")
     check("landing: feature ledger cells", len(pg.query_selector_all(".feat")) >= 6)
     check("landing: visual plates gallery loaded",
           len(pg.query_selector_all("#platesGrid .plate-card")) >= 6)
@@ -144,17 +147,28 @@ with sync_playwright() as p:
     pg.wait_for_timeout(250)
     check("search: closes on escape", not pg.is_visible("#searchModal"))
 
-    # ------------------------------------------------------------- reader
+    # Chapter 0 Foundations + Ch 1 Pedagogy blocks
+    pg.goto(f"http://127.0.0.1:{PORT}/reader.html#ch0", wait_until="networkidle")
+    pg.wait_for_timeout(800)
+    check("reader: Ch 0 Absolute Foundations loads via #ch0",
+          "Absolute Foundations" in pg.inner_text(".ch-head h1") and
+          pg.is_visible(".ped-intuition") and pg.is_visible(".ped-walk") and pg.is_visible(".ped-pitfall"))
+
     pg.goto(f"http://127.0.0.1:{PORT}/reader.html#ch1", wait_until="networkidle")
     pg.wait_for_timeout(1100)
     check("reader: chapter heading", len(pg.query_selector_all(".ch-head h1")) == 1)
     check("reader: Ch 1 Motivation Box rendered",
           pg.is_visible(".ch-intro-box") and "Bedrock" in pg.inner_text(".ch-intro-box"))
+    check("reader: Ch 1 §1.1 inline intuition + walkthrough + pitfall rendered",
+          pg.is_visible(".ped-intuition") and pg.is_visible(".ped-walk") and pg.is_visible(".ped-pitfall"))
+    check("reader: inline math baseline bug fixed (no inline-block mx-wide floating)",
+          pg.evaluate("""() => [...document.querySelectorAll('#ch1-1-1 + .sec-body .mx')]
+              .every(el => getComputedStyle(el).display === 'inline' || getComputedStyle(el).display === 'block')"""))
     check_support(pg, "reader", 1)
-    check("reader: treatise has 121 sections",
-          pg.evaluate("window.TREATISE.meta.stats.sections") == 121)
-    check("reader: 808 worked solutions",
-          pg.evaluate("window.TREATISE.meta.stats.examples + window.TREATISE.meta.stats.problems") == 808)
+    check("reader: treatise has 126 sections",
+          pg.evaluate("window.TREATISE.meta.stats.sections") == 126)
+    check("reader: 819 worked solutions",
+          pg.evaluate("window.TREATISE.meta.stats.examples + window.TREATISE.meta.stats.problems") == 819)
     check("reader: 16 figures in treatise metadata",
           pg.evaluate("window.TREATISE.meta.stats.figures") == 16)
     check("reader: toc entries", len(pg.query_selector_all(".toc a")) > 100)
@@ -301,8 +315,8 @@ with sync_playwright() as p:
           len(pg.query_selector_all("#gFormulas .katex")) >= 58)
     pg.click('.chip[data-mode="theorems"]')
     pg.wait_for_timeout(450)
-    check("glossary: 29 theorem index rows",
-          len(pg.query_selector_all("#gTheorems .g-theorem")) == 29)
+    check("glossary: 30 theorem index rows",
+          len(pg.query_selector_all("#gTheorems .g-theorem")) == 30)
     pg.click('.chip[data-mode="terms"]')
     pg.wait_for_timeout(250)
     before_filter = len(pg.query_selector_all("#gTerms .g-entry"))
