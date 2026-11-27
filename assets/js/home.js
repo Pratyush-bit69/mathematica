@@ -154,7 +154,7 @@
         const capHtml = runsHTML(f.caption);
         return '<article class="plate-card">' +
           '<div class="plate-thumb" data-plate-zoom="' + f.num + '" tabindex="0" role="button" aria-label="Zoom Figure ' + f.num + '">' +
-            '<img src="' + esc(f.src) + '" alt="Figure ' + f.num + ' — Chapter ' + f.ch + '" loading="lazy">' +
+            '<img src="' + esc(f.src) + '" alt="Figure ' + f.num + ' — Chapter ' + f.ch + '">' +
           "</div>" +
           '<div class="plate-card-body">' +
             '<div class="plate-card-meta"><span>Figure ' + f.num + ' · Ch. ' + f.ch + "</span>" +

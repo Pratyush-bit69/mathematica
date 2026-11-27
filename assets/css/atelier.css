@@ -1,0 +1,1030 @@
+/* ==========================================================================
+   MATHEMATICA — Original Observatory & Mathematical Orrery Design System
+   Signature Palette: Archival Ivory, Obsidian Sapphire, Burnished Brass Gold,
+   Mathematical Vermilion, Prussian Cobalt & Spectral Emerald.
+   ========================================================================== */
+
+/* ------------------------------------------- Floating Frosted Glass Nav */
+.nav {
+  background: color-mix(in srgb, var(--bg) 82%, transparent);
+  backdrop-filter: blur(18px) saturate(1.35);
+  -webkit-backdrop-filter: blur(18px) saturate(1.35);
+}
+.nav.scrolled {
+  box-shadow: 0 12px 32px -18px rgba(10, 12, 18, 0.22);
+}
+
+.xray-nav-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: var(--bg-elev);
+  color: var(--fg);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 180ms var(--ease);
+}
+.xray-nav-pill svg { width: 14px; height: 14px; color: var(--accent); transition: transform 280ms var(--ease); }
+.xray-nav-pill:hover {
+  border-color: var(--fg);
+  background: var(--fg);
+  color: var(--bg);
+}
+.xray-nav-pill:hover svg { color: #e5b23e; transform: rotate(45deg); }
+.xray-nav-pill.on {
+  background: #0a0d16;
+  color: #f4c85a;
+  border-color: #e5b23e;
+  box-shadow: 0 0 0 3px rgba(229, 178, 62, 0.20);
+}
+.xray-nav-pill.on svg { color: #f4c85a; transform: rotate(90deg); }
+
+@media (max-width: 1080px) {
+  .xray-nav-pill span { display: none; }
+  .xray-nav-pill { width: 34px; padding: 0; justify-content: center; }
+}
+@media (max-width: 560px) {
+  .xray-nav-pill { display: none; }
+}
+
+/* ----------------------------------- Hero Frontispiece — Quiet Luxury */
+.frontispiece {
+  position: relative;
+  overflow: clip;
+  isolation: isolate;
+  padding-top: clamp(32px, 4vw, 54px);
+}
+/* Single whisper-quiet studio light bloom behind the Specimen Plate — zero noise */
+.frontispiece::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: radial-gradient(620px 440px at 76% 42%, color-mix(in srgb, var(--accent-2) 6%, transparent), transparent 70%);
+}
+html[data-theme="dark"] .frontispiece::before {
+  background: radial-gradient(700px 480px at 76% 42%, rgba(92, 134, 210, 0.09), transparent 70%);
+}
+
+.hero-ambient-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.9;
+}
+
+.folio-bar {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 14px;
+  margin-bottom: clamp(32px, 4vw, 52px);
+  color: var(--fg-faint);
+}
+
+.hero-edition {
+  display: inline-block;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 16px;
+}
+
+.frontispiece h1 {
+  font-size: clamp(3.6rem, 6.4vw, 6.2rem);
+  font-weight: 400;
+  letter-spacing: -0.042em;
+  line-height: 0.95;
+  margin-bottom: 20px;
+  color: var(--fg);
+}
+
+.hero-subtitle {
+  font-size: clamp(1.18rem, 1.05rem + 0.45vw, 1.44rem);
+  line-height: 1.5;
+  color: var(--fg-soft);
+  max-width: 42ch;
+  margin-bottom: 22px;
+}
+.hero-subtitle em {
+  color: var(--fg);
+  font-style: italic;
+}
+
+.hero-abstract {
+  border-left: 1.5px solid var(--line-strong);
+  padding: 0 0 0 18px;
+  background: none;
+  color: var(--fg-mute);
+  max-width: 50ch;
+  margin-bottom: 32px;
+}
+
+/* Effortless, calm single-row action hierarchy */
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 26px;
+}
+.hero-actions .btn-lg {
+  height: 42px;
+  padding: 0 15px;
+  font-size: 12.8px;
+  border-radius: 999px;
+  letter-spacing: -0.005em;
+}
+.hero-actions .btn-primary {
+  box-shadow: 0 8px 24px -12px rgba(0, 0, 0, 0.35);
+}
+html[data-theme="dark"] .hero-actions .btn-primary {
+  background: #f3efe6;
+  color: #101218;
+  border-color: #f3efe6;
+}
+html[data-theme="dark"] .hero-actions .btn-primary:hover {
+  background: #ffffff;
+  border-color: #ffffff;
+  color: #0b0c10;
+}
+.hero-actions .btn-accent {
+  background: transparent;
+  color: var(--fg);
+  border: 1px solid var(--line-strong);
+  box-shadow: none;
+}
+.hero-actions .btn-accent:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+.hero-actions .btn-ghost {
+  border-color: transparent;
+  background: transparent;
+  color: var(--fg-mute);
+  padding: 0 12px;
+}
+.hero-actions .btn-ghost:hover {
+  color: var(--fg);
+  background: var(--bg-hover);
+  border-color: transparent;
+}
+
+/* Serene Architectural Specimen Plate — crisp edges, restrained glass */
+.plate-frame {
+  position: relative;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--bg-elev);
+  box-shadow: 0 24px 60px -30px rgba(10, 14, 24, 0.24);
+  transition: transform 300ms var(--ease), box-shadow 300ms var(--ease), border-color 300ms var(--ease);
+  will-change: transform;
+}
+html[data-theme="dark"] .plate-frame {
+  background: rgba(18, 20, 27, 0.92);
+  border-color: rgba(255, 255, 255, 0.09);
+  box-shadow:
+    0 32px 72px -28px rgba(0, 0, 0, 0.78),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+.plate-frame:hover {
+  border-color: var(--line-strong);
+  box-shadow: 0 32px 72px -28px rgba(10, 14, 24, 0.34);
+}
+.plate-head {
+  background: transparent;
+  padding: 13px 18px;
+}
+.plate-tab {
+  border-radius: 999px;
+  padding: 4px 10px;
+}
+.plate-stage {
+  background: var(--plot-bg);
+}
+.plate-eq-overlay {
+  border-radius: 6px;
+}
+.plate-controls {
+  padding: 13px 18px;
+  background: transparent;
+}
+.plate-foot {
+  padding: 11px 18px;
+  background: transparent;
+}
+
+/* Minimalist Fine-Press Stats Ledger — open air, zero heavy boxes */
+.ledger-strip {
+  margin-top: clamp(40px, 5vw, 60px);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  background: transparent;
+}
+.stat {
+  position: relative;
+  padding: 22px 18px;
+  transition: background 200ms var(--ease);
+}
+.stat:first-child { padding-left: 0; }
+.stat::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 0;
+  right: 0;
+  height: 1.5px;
+  background: var(--fg);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 260ms var(--ease);
+}
+.stat:hover::before { transform: scaleX(1); }
+.stat b {
+  font-size: clamp(1.7rem, 2.3vw, 2.35rem);
+  font-weight: 400;
+  letter-spacing: -0.025em;
+}
+.stat span {
+  font-size: 9.5px;
+  letter-spacing: 0.14em;
+  color: var(--fg-faint);
+}
+
+/* Cursor-tracked specular sheen across cards */
+.vol, .feat, .companion-card, .plate-card {
+  position: relative;
+  overflow: hidden;
+  transition: transform 260ms var(--ease), border-color 220ms var(--ease), box-shadow 260ms var(--ease);
+}
+.vol::after, .feat::after, .companion-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    420px circle at var(--mx, 50%) var(--my, 50%),
+    color-mix(in srgb, var(--accent) 9%, transparent),
+    transparent 62%
+  );
+  transition: opacity 280ms var(--ease);
+}
+.vol:hover::after, .feat:hover::after, .companion-card:hover::after { opacity: 1; }
+.vol:hover, .companion-card:hover { transform: translateY(-2px); }
+
+/* ==========================================================================
+   CENTERPIECE 1: THE 3D MANIFOLD FOUNDRY (Dark Obsidian Observatory)
+   100% bespoke interactive 3D mathematical workbench across Volumes I – V
+   ========================================================================== */
+.foundry-section {
+  position: relative;
+  background: #06080f;
+  color: #f3efe6;
+  padding: clamp(44px, 5vw, 68px) 0 clamp(54px, 5.8vw, 76px);
+  overflow: clip;
+  isolation: isolate;
+  border-top: 1px solid rgba(229, 178, 62, 0.22);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* Astronomical coordinate reticle & deep celestial volumetric glow */
+.foundry-section::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(660px 500px at 66% 42%, rgba(36, 98, 210, 0.22), transparent 70%),
+    radial-gradient(520px 420px at 26% 74%, rgba(194, 56, 40, 0.16), transparent 68%),
+    radial-gradient(460px 360px at 84% 22%, rgba(229, 178, 62, 0.14), transparent 68%),
+    linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+  background-size: auto, auto, auto, 48px 48px, 48px 48px;
+}
+
+.foundry-wrap {
+  position: relative;
+  z-index: 2;
+  width: min(100% - 48px, 1360px);
+  margin-inline: auto;
+}
+
+.foundry-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(280px, 460px);
+  gap: clamp(20px, 4vw, 60px);
+  align-items: end;
+  margin-bottom: clamp(28px, 3.6vw, 44px);
+  padding-bottom: 24px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.10);
+}
+
+.foundry-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #e5b23e;
+  margin-bottom: 14px;
+}
+.foundry-eyebrow::before {
+  content: "";
+  width: 24px;
+  height: 1.5px;
+  background: #e5b23e;
+}
+
+.foundry-title {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(2.5rem, 4.6vw, 4.2rem);
+  line-height: 0.98;
+  letter-spacing: -0.032em;
+  color: #f8f5ee;
+  margin: 0;
+}
+.foundry-title em {
+  font-style: italic;
+  font-weight: 300;
+  color: #f4b942;
+}
+.foundry-lede {
+  font-family: var(--sans);
+  font-size: 0.96rem;
+  line-height: 1.65;
+  color: rgba(235, 232, 224, 0.66);
+  margin: 0;
+}
+
+/* Main Interactive 3D Workbench Split: Left 3D Stage + Right 5 Volume Telemetry Deck */
+.foundry-workbench {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(340px, 0.85fr);
+  gap: 24px;
+  align-items: stretch;
+}
+
+.foundry-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: radial-gradient(circle at 50% 45%, rgba(22, 30, 52, 0.68), rgba(6, 8, 15, 0.92));
+  box-shadow: 0 36px 80px -28px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.foundry-stage-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 13px 18px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(8, 11, 20, 0.72);
+  backdrop-filter: blur(12px);
+}
+.foundry-active-name {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #f4b942;
+}
+.foundry-style-tabs {
+  display: flex;
+  gap: 5px;
+}
+.foundry-style-btn {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.04);
+  color: rgba(255, 255, 255, 0.68);
+  font-family: var(--mono);
+  font-size: 10px;
+  cursor: pointer;
+  transition: all 160ms var(--ease);
+}
+.foundry-style-btn:hover { color: #fff; border-color: rgba(255, 255, 255, 0.32); }
+.foundry-style-btn.on {
+  background: #f4b942;
+  color: #06080f;
+  border-color: #f4b942;
+  font-weight: 700;
+}
+
+.foundry-canvas-wrap {
+  position: relative;
+  flex: 1;
+  min-height: 440px;
+}
+.foundry-canvas {
+  width: 100%;
+  height: 100%;
+  min-height: 440px;
+  display: block;
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+.foundry-eq-hud {
+  position: absolute;
+  left: 16px;
+  bottom: 14px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: rgba(6, 8, 15, 0.76);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  font-family: var(--mono);
+  font-size: 11px;
+  color: #f4f1e8;
+  pointer-events: none;
+  max-width: calc(100% - 140px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.foundry-drag-cue {
+  position: absolute;
+  right: 16px;
+  bottom: 14px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.56);
+  pointer-events: none;
+}
+
+/* Live Parameter Sliders Footer inside 3D Stage */
+.foundry-sliders {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  padding: 13px 18px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(8, 11, 20, 0.78);
+}
+.foundry-slider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: rgba(255, 255, 255, 0.64);
+}
+.foundry-slider b { color: #f4b942; min-width: 34px; text-align: right; }
+.foundry-slider input[type="range"] {
+  flex: 1;
+  height: 3px;
+  -webkit-appearance: none;
+  appearance: none;
+  background: rgba(255, 255, 255, 0.18);
+  border-radius: 2px;
+  outline: none;
+}
+.foundry-slider input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: #f4b942;
+  border: 2px solid #06080f;
+  cursor: pointer;
+}
+
+/* Right Stack: 5 Interactive Volume Instrument Cards */
+.foundry-deck {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.foundry-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 114px;
+  gap: 14px;
+  align-items: center;
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: linear-gradient(145deg, rgba(17, 21, 34, 0.72), rgba(9, 12, 20, 0.86));
+  backdrop-filter: blur(16px);
+  color: #f3efe6;
+  cursor: pointer;
+  overflow: hidden;
+  transition: transform 220ms var(--ease), border-color 220ms var(--ease), background 220ms var(--ease);
+}
+.foundry-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(240px circle at var(--mx, 50%) var(--my, 50%), rgba(244, 185, 66, 0.12), transparent 60%);
+  transition: opacity 220ms var(--ease);
+}
+.foundry-card:hover::after { opacity: 1; }
+.foundry-card:hover {
+  transform: translateX(-3px);
+  border-color: rgba(255, 255, 255, 0.24);
+}
+.foundry-card.is-active {
+  border-color: rgba(244, 185, 66, 0.65);
+  background: linear-gradient(145deg, rgba(28, 34, 54, 0.88), rgba(12, 16, 28, 0.94));
+  box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.65), inset 3px 0 0 #f4b942;
+}
+
+.fc-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 5px;
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #f4b942;
+}
+.fc-meta span { color: rgba(255, 255, 255, 0.45); }
+.foundry-card h3 {
+  font-family: var(--serif);
+  font-size: 1.15rem;
+  font-weight: 500;
+  color: #ffffff;
+  margin: 0 0 4px;
+  line-height: 1.18;
+}
+.fc-sub {
+  font-family: var(--sans);
+  font-size: 12px;
+  color: rgba(235, 232, 224, 0.62);
+  margin: 0 0 8px;
+  line-height: 1.4;
+}
+.fc-foot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.fc-btn {
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(244, 185, 66, 0.36);
+  background: rgba(244, 185, 66, 0.08);
+  color: #f4b942;
+  font-family: var(--mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.fc-btn:hover { background: #f4b942; color: #06080f; }
+.fc-link {
+  font-family: var(--sans);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.72);
+}
+.fc-link:hover { color: #f4b942; }
+
+.vol-mini-canvas {
+  width: 114px;
+  height: 76px;
+  border-radius: 8px;
+  background: rgba(4, 6, 12, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  display: block;
+}
+
+/* ==========================================================================
+   CENTERPIECE 2: LIGHT EDITORIAL ATELIER + 3D MATHEMATICAL ORRERY
+   ========================================================================== */
+.orrery-section {
+  position: relative;
+  background: var(--bg);
+  padding: clamp(64px, 7vw, 102px) 0 0;
+  overflow: clip;
+  border-bottom: 1px solid var(--line);
+}
+
+.orrery-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(320px, 0.95fr);
+  gap: clamp(28px, 4.5vw, 68px);
+  align-items: center;
+}
+
+.orrery-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 20px;
+}
+.orrery-eyebrow::before {
+  content: "";
+  width: 20px;
+  height: 2px;
+  background: var(--accent);
+}
+
+.manifesto-text {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(1.85rem, 3.15vw, 3.05rem);
+  line-height: 1.14;
+  letter-spacing: -0.025em;
+  color: var(--fg);
+  margin: 0 0 28px;
+  text-wrap: normal;
+}
+
+.m-word {
+  opacity: 0.22;
+  transition: opacity 280ms var(--ease);
+  display: inline;
+}
+.m-word.lit { opacity: 1; }
+
+/* 3D Instrument Switcher + Ring Isolation Pills */
+.orrery-modes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-bottom: 12px;
+}
+.orrery-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: var(--bg-elev);
+  color: var(--fg-soft);
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 180ms var(--ease);
+}
+.orrery-btn:hover { border-color: var(--fg); color: var(--fg); transform: translateY(-1px); }
+.orrery-btn.on { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.orrery-btn.is-explode {
+  border-style: dashed;
+  color: var(--accent);
+  border-color: var(--accent-line);
+}
+.orrery-btn.is-explode.on {
+  background: var(--accent);
+  color: #fff;
+  border-style: solid;
+  border-color: var(--accent);
+}
+
+.orrery-rings {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+.ring-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 4px;
+  border: 1px solid var(--line);
+  background: var(--bg-inset);
+  color: var(--fg-mute);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 160ms var(--ease);
+}
+.ring-chip i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.ring-chip:hover { color: var(--fg); border-color: var(--line-strong); }
+.ring-chip.on { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+
+.orrery-desc {
+  font-family: var(--sans);
+  font-size: 0.92rem;
+  line-height: 1.58;
+  color: var(--fg-mute);
+  max-width: 54ch;
+  padding-left: 14px;
+  border-left: 2px solid var(--accent);
+  min-height: 3.1em;
+}
+.orrery-desc strong { color: var(--fg); }
+
+.orrery-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+/* Subtle floating museum pedestal contact shadow */
+.orrery-stage::after {
+  content: "";
+  position: absolute;
+  bottom: 24px;
+  width: 62%;
+  height: 26px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(20, 24, 34, 0.14), transparent 72%);
+  pointer-events: none;
+  z-index: 0;
+}
+html[data-theme="dark"] .orrery-stage::after {
+  background: radial-gradient(ellipse at center, rgba(229, 178, 62, 0.14), transparent 72%);
+}
+.orrery-canvas {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: clamp(380px, 44vw, 520px);
+  display: block;
+  cursor: grab;
+  touch-action: pan-y;
+}
+.orrery-hint {
+  position: absolute;
+  bottom: 8px;
+  right: 8px;
+  z-index: 2;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--bg-elev) 86%, transparent);
+  backdrop-filter: blur(10px);
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--fg-mute);
+  pointer-events: none;
+}
+
+/* ---------------------------------- Dual-Row Mathematical Identity Ribbon */
+.math-ribbon-band {
+  margin-top: clamp(34px, 4.5vw, 58px);
+  padding: 18px 0 22px;
+  border-top: 1px solid var(--line);
+  overflow: hidden;
+  user-select: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: color-mix(in srgb, var(--bg-elev) 58%, var(--bg));
+}
+.ribbon-track {
+  display: flex;
+  align-items: baseline;
+  gap: clamp(28px, 4.2vw, 64px);
+  width: max-content;
+  will-change: transform;
+}
+.rb-item {
+  white-space: nowrap;
+  line-height: 1;
+  transition: color 200ms var(--ease), transform 220ms var(--ease);
+}
+.rb-item:hover { color: var(--accent); transform: translateY(-2px); }
+.rb-eq {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: clamp(2.1rem, 4.4vw, 3.8rem);
+  font-weight: 300;
+  color: var(--fg);
+}
+.rb-name {
+  font-family: var(--sans);
+  font-weight: 800;
+  font-size: clamp(2.2rem, 4.8vw, 4.1rem);
+  letter-spacing: -0.05em;
+  color: transparent;
+  -webkit-text-stroke: 1.3px var(--fg-soft);
+}
+.rb-mono {
+  font-family: var(--mono);
+  font-weight: 600;
+  font-size: clamp(1.3rem, 2.4vw, 2.15rem);
+  color: var(--accent-2);
+  letter-spacing: -0.03em;
+}
+.rb-accent {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: clamp(2.2rem, 4.5vw, 3.9rem);
+  font-weight: 400;
+  color: var(--accent);
+}
+.rb-sep {
+  font-family: var(--mono);
+  font-size: 1.1rem;
+  color: var(--fg-faint);
+}
+
+/* ==========================================================================
+   BESPOKE "MATH X-RAY" HUD + EQUATION SPOTLIGHT
+   ========================================================================== */
+body.xray-eq-spotlight .katex {
+  outline: 1.5px solid #e5b23e;
+  outline-offset: 2px;
+  border-radius: 3px;
+  background: rgba(229, 178, 62, 0.14);
+}
+
+.xray-box {
+  position: fixed;
+  z-index: 9000;
+  pointer-events: none;
+  opacity: 0;
+  border: 1.5px solid #c23828;
+  background: rgba(194, 56, 40, 0.08);
+  transition: left 60ms linear, top 60ms linear, width 60ms linear, height 60ms linear, opacity 120ms ease;
+}
+.xray-tag {
+  position: absolute;
+  top: -24px;
+  left: -1px;
+  padding: 2px 7px;
+  border-radius: 3px;
+  background: #0a0d16;
+  color: #f4b942;
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.xray-grid {
+  position: fixed;
+  inset: 0;
+  z-index: 8900;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 220ms var(--ease);
+}
+.xray-grid.on { opacity: 1; }
+.xray-grid-inner {
+  width: min(100% - 48px, var(--maxw));
+  height: 100%;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 20px;
+}
+.xray-grid-inner div {
+  background: rgba(27, 77, 126, 0.07);
+  border-inline: 1px dashed rgba(27, 77, 126, 0.25);
+}
+
+.xray-hud {
+  position: fixed;
+  left: 18px;
+  bottom: 18px;
+  z-index: 9500;
+  width: min(360px, calc(100vw - 36px));
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: rgba(7, 10, 18, 0.92);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(229, 178, 62, 0.36);
+  color: #f3efe6;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  font-family: var(--sans);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(14px) scale(0.97);
+  transition: opacity 200ms var(--ease), transform 220ms var(--ease), visibility 200ms;
+}
+.xray-hud.open { opacity: 1; visibility: visible; transform: none; }
+.xray-hud-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 11px;
+}
+.xray-badge {
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #f4b942;
+}
+.xray-close {
+  width: 24px; height: 24px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+}
+.xray-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  padding: 9px 10px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.05);
+  margin-bottom: 10px;
+}
+.xray-metrics span {
+  display: block;
+  font-family: var(--mono);
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: rgba(255, 255, 255, 0.5);
+}
+.xray-metrics b { font-family: var(--mono); font-size: 12px; color: #ffffff; }
+.xray-target {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.72);
+  margin-bottom: 11px;
+  word-break: break-word;
+}
+.xray-target code { color: #38bdf8; }
+.xray-actions { display: flex; gap: 6px; }
+.xray-btn {
+  flex: 1;
+  padding: 7px 6px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.06);
+  color: #ffffff;
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 160ms var(--ease);
+}
+.xray-btn:hover { border-color: #f4b942; }
+.xray-btn.on { background: #f4b942; color: #06080f; border-color: #f4b942; }
+
+/* ----------------------------------------------------------- Responsive */
+@media (max-width: 1080px) {
+  .foundry-header, .foundry-workbench, .orrery-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .foundry-canvas-wrap, .foundry-canvas { min-height: 360px; }
+}
+
+@media (max-width: 640px) {
+  .foundry-wrap { width: min(100% - 28px, 1360px); }
+  .foundry-sliders { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .foundry-card { grid-template-columns: minmax(0, 1fr) 92px; padding: 12px; }
+  .vol-mini-canvas { width: 92px; height: 66px; }
+  .orrery-canvas { height: 330px; }
+}
+
+/* ---------------------------------------------------------------- Print */
+@media print {
+  .hero-ambient-canvas, .foundry-section, .orrery-section,
+  .xray-nav-pill, .xray-hud, .xray-box, .xray-grid {
+    display: none !important;
+  }
+}

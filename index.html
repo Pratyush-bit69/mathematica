@@ -20,6 +20,7 @@
 <link rel="stylesheet" href="assets/fonts/fonts.css">
 <link rel="stylesheet" href="assets/katex/katex.min.css">
 <link rel="stylesheet" href="assets/css/main.css">
+<link rel="stylesheet" href="assets/css/atelier.css">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='6' fill='%2314161c'/%3E%3Ctext x='32' y='46' font-size='40' font-family='Georgia,serif' text-anchor='middle' fill='%23f8f5ee'%3E%E2%88%AB%3C/text%3E%3C/svg%3E">
 </head>
 <body class="home-page">
@@ -55,6 +56,7 @@
 
 <!-- ======================================================== FRONTISPIECE -->
 <section class="frontispiece" id="top">
+  <canvas id="heroAmbientCanvas" class="hero-ambient-canvas" aria-hidden="true"></canvas>
   <div class="wrap">
     <div class="folio-bar">
       <span><b>Unabridged Compendium</b> · Volumes I – V · Zero to Pro</span>
@@ -131,6 +133,212 @@
     </div>
 
     <div class="ledger-strip" id="statStrip" aria-label="Treatise statistics"></div>
+  </div>
+</section>
+
+<!-- ===================================== THE 3D MANIFOLD FOUNDRY (DARK) -->
+<section class="foundry-section" id="studio" aria-label="Interactive 3D Mathematical Manifold Observatory">
+  <div class="foundry-wrap">
+    <div class="foundry-header">
+      <div>
+        <div class="foundry-eyebrow">(01) — LIVE 3D PARAMETRIC OBSERVATORY</div>
+        <h2 class="foundry-title">Five worlds of<br><em>form, proof &amp; motion.</em></h2>
+      </div>
+      <p class="foundry-lede">
+        Every volume of Mathematica corresponds to a real-time 3D differential-geometry surface below.
+        Hover or select a volume to morph the shader live, drag the manifold in 360°, and tune its curvature &amp; phase.
+      </p>
+    </div>
+
+    <div class="foundry-workbench">
+      <!-- Interactive 3D GLSL Observatory Viewport -->
+      <div class="foundry-stage">
+        <div class="foundry-stage-top">
+          <span class="foundry-active-name" id="foundryActiveName">Vol. I · Torus Knot &amp; Eigenspace</span>
+          <div class="foundry-style-tabs" role="group" aria-label="Shader rendering mode">
+            <button type="button" class="foundry-style-btn on" data-foundry-style="0">Spectral Glass</button>
+            <button type="button" class="foundry-style-btn" data-foundry-style="1">Iso-Contours</button>
+            <button type="button" class="foundry-style-btn" data-foundry-style="2">Geodesic Lattice</button>
+          </div>
+        </div>
+        <div class="foundry-canvas-wrap">
+          <canvas id="foundryCanvas" class="foundry-canvas" aria-label="Interactive 3D mathematical surface canvas"></canvas>
+          <div class="foundry-eq-hud" id="foundryEq">r(u) = (R + cos(qu))e_r(pu),   Av = λv</div>
+          <div class="foundry-drag-cue">DRAG 360° · WEBGL2 GLSL</div>
+        </div>
+        <div class="foundry-sliders">
+          <label class="foundry-slider" for="foundryParamK">
+            <span>Harmonic k</span>
+            <input type="range" id="foundryParamK" min="0.6" max="2.8" step="0.05" value="1.0">
+            <b id="foundryParamKVal">1.00</b>
+          </label>
+          <label class="foundry-slider" for="foundryParamW">
+            <span>Flow ω</span>
+            <input type="range" id="foundryParamW" min="0.0" max="2.4" step="0.05" value="1.0">
+            <b id="foundryParamWVal">1.00×</b>
+          </label>
+        </div>
+      </div>
+
+      <!-- 5 Interactive Volume Telemetry Instrument Cards -->
+      <div class="foundry-deck" id="foundryDeck">
+        <article class="foundry-card is-active" data-foundry-vol="0">
+          <div>
+            <div class="fc-meta"><b>VOL. I</b><span>CH. 0–4 · TORUS KNOT &amp; EIGENSPACE</span></div>
+            <h3>Pure &amp; Linear Algebra</h3>
+            <p class="fc-sub">Axiomatic proofs, complex plane, matrices &amp; spectral bases.</p>
+            <div class="fc-foot">
+              <button type="button" class="fc-btn" data-foundry-vol="0">Inspect 3D</button>
+              <a class="fc-link" href="reader.html#ch1">Read Ch. 0–4 →</a>
+            </div>
+          </div>
+          <canvas class="vol-mini-canvas" data-mini="eigen" width="114" height="76"></canvas>
+        </article>
+
+        <article class="foundry-card" data-foundry-vol="1">
+          <div>
+            <div class="fc-meta"><b>VOL. II</b><span>CH. 5–7 · MINIMAL SADDLE SURFACE</span></div>
+            <h3>Geometry &amp; Calculus</h3>
+            <p class="fc-sub">Hyperbolic curvature, Riemann quadrature &amp; differential equations.</p>
+            <div class="fc-foot">
+              <button type="button" class="fc-btn" data-foundry-vol="1">Inspect 3D</button>
+              <a class="fc-link" href="reader.html#ch5">Read Ch. 5–7 →</a>
+            </div>
+          </div>
+          <canvas class="vol-mini-canvas" data-mini="calculus" width="114" height="76"></canvas>
+        </article>
+
+        <article class="foundry-card" data-foundry-vol="2">
+          <div>
+            <div class="fc-meta"><b>VOL. III</b><span>CH. 8–10 · SPHERICAL HARMONICS Yₗᵐ</span></div>
+            <h3>Trig, 3D Vectors &amp; Probability</h3>
+            <p class="fc-sub">Orthogonal harmonics, vector geometry, Bayes &amp; distributions.</p>
+            <div class="fc-foot">
+              <button type="button" class="fc-btn" data-foundry-vol="2">Inspect 3D</button>
+              <a class="fc-link" href="reader.html#ch8">Read Ch. 8–10 →</a>
+            </div>
+          </div>
+          <canvas class="vol-mini-canvas" data-mini="harmonic" width="114" height="76"></canvas>
+        </article>
+
+        <article class="foundry-card" data-foundry-vol="3">
+          <div>
+            <div class="fc-meta"><b>VOL. IV</b><span>CH. 11–22 · LOSS LANDSCAPE + ADAM SWARM</span></div>
+            <h3>AI, Optimization &amp; Quant Finance</h3>
+            <p class="fc-sub">Live 90-particle optimizer swarm, Transformers, Itô &amp; Black–Scholes.</p>
+            <div class="fc-foot">
+              <button type="button" class="fc-btn" data-foundry-vol="3">Inspect 3D</button>
+              <a class="fc-link" href="reader.html#ch11">Read Ch. 11–22 →</a>
+            </div>
+          </div>
+          <canvas class="vol-mini-canvas" data-mini="descent" width="114" height="76"></canvas>
+        </article>
+
+        <article class="foundry-card" data-foundry-vol="4">
+          <div>
+            <div class="fc-meta"><b>VOL. V</b><span>CH. 23–30 · KLEIN MANIFOLD &amp; LORENZ CHAOS</span></div>
+            <h3>Manifolds, Lie Groups &amp; Chaos</h3>
+            <p class="fc-sub">Strange attractors, Galois theory, Stokes' theorem &amp; Kalman filters.</p>
+            <div class="fc-foot">
+              <button type="button" class="fc-btn" data-foundry-vol="4">Inspect 3D</button>
+              <a class="fc-link" href="reader.html#ch23">Read Ch. 23–30 →</a>
+            </div>
+          </div>
+          <canvas class="vol-mini-canvas" data-mini="lorenz" width="114" height="76"></canvas>
+        </article>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================== LIGHT ATELIER & 3D MATHEMATICAL ORRERY -->
+<section class="orrery-section" id="architecture" aria-label="Mathematical philosophy and interactive 3D Orrery">
+  <div class="wrap">
+    <div class="orrery-grid">
+      <div>
+        <div class="orrery-eyebrow">(02) — THE MATHEMATICAL ORRERY</div>
+        <p class="manifesto-text" id="manifestoText">
+          Mathematics is not a spectator sport of memorized shortcuts. Every theorem here is built from bare axioms, proved without hand-waving, visualized in motion, and carried all the way from first principles to Transformers and stochastic calculus.
+        </p>
+        <div class="orrery-modes" role="group" aria-label="Choose 3D museum instrument">
+          <button type="button" class="orrery-btn on" data-orrery-mode="0">Armillary Astrolabe</button>
+          <button type="button" class="orrery-btn" data-orrery-mode="1">Kepler Polyhedra</button>
+          <button type="button" class="orrery-btn" data-orrery-mode="2">3D SVD Lattice</button>
+          <button type="button" class="orrery-btn is-explode" data-orrery-explode="1">Explode 3D</button>
+        </div>
+        <div class="orrery-rings" role="group" aria-label="Isolate astrolabe volume ring">
+          <button type="button" class="ring-chip" data-orrery-ring="0"><i style="background:#1e2433"></i>Vol. I</button>
+          <button type="button" class="ring-chip" data-orrery-ring="1"><i style="background:#c23828"></i>Vol. II</button>
+          <button type="button" class="ring-chip" data-orrery-ring="2"><i style="background:#1f5c99"></i>Vol. III</button>
+          <button type="button" class="ring-chip" data-orrery-ring="3"><i style="background:#1e7d67"></i>Vol. IV</button>
+          <button type="button" class="ring-chip" data-orrery-ring="4"><i style="background:#c9962a"></i>Vol. V</button>
+        </div>
+        <div class="orrery-desc" id="orreryDesc">
+          <strong>Armillary Astrolabe</strong> — Five concentric orbital rings for Volumes I–V revolving around a golden Axiom Core. Drag to spin or click Explode 3D to telescope all five volumes apart.
+        </div>
+      </div>
+
+      <div class="orrery-stage">
+        <canvas id="orreryCanvas" class="orrery-canvas" aria-label="Interactive 3D Mathematical Orrery"></canvas>
+        <div class="orrery-hint">DRAG TO SPIN · SWITCH 3D INSTRUMENTS</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dual-Row Counter-Scrolling Mathematical Identity Ribbon -->
+  <div class="math-ribbon-band" aria-hidden="true">
+    <div class="ribbon-track" id="ribbonRow1">
+      <span class="rb-item rb-eq">e<sup>iπ</sup> + 1 = 0</span>
+      <span class="rb-sep">·</span>
+      <span class="rb-item rb-name">STOKES</span>
+      <span class="rb-sep">·</span>
+      <span class="rb-item rb-mono">dSₜ = μSₜdt + σSₜdWₜ</span>
+      <span class="rb-sep">·</span>
+      <span class="rb-item rb-accent">Galois</span>
+      <span class="rb-sep">·</span>
+      <span class="rb-item rb-name">EIGENSPACE</span>
+      <span class="rb-sep">·</span>
+      <span class="rb-item rb-mono">Attention(Q,K,V)</span>
+      <span class="rb-sep">·</span>
+      <span class="rb-item rb-eq">e<sup>iπ</sup> + 1 = 0</span>
+      <span class="rb-sep">·</span>
+      <span class="rb-item rb-name">STOKES</span>
+      <span class="rb-sep">·</span>
+      <span class="rb-item rb-mono">dSₜ = μSₜdt + σSₜdWₜ</span>
+      <span class="rb-sep">·</span>
+      <span class="rb-item rb-accent">Galois</span>
+      <span class="rb-sep">·</span>
+      <span class="rb-item rb-name">EIGENSPACE</span>
+      <span class="rb-sep">·</span>
+      <span class="rb-item rb-mono">Attention(Q,K,V)</span>
+      <span class="rb-sep">·</span>
+    </div>
+    <div class="ribbon-track" id="ribbonRow2">
+      <span class="rb-item rb-name">FOURIER</span>
+      <span class="rb-sep">·</span>
+      <span class="rb-item rb-mono">A = UΣVᵀ</span>
+      <span class="rb-sep">·</span>
+      <span class="rb-item rb-accent">Manifolds</span>
+      <span class="rb-sep">·</span>
+      <span class="rb-item rb-eq">∫<sub>∂Ω</sub> ω = ∫<sub>Ω</sub> dω</span>
+      <span class="rb-sep">·</span>
+      <span class="rb-item rb-name">BLACK–SCHOLES</span>
+      <span class="rb-sep">·</span>
+      <span class="rb-item rb-mono">∑ 1/n² = π²/6</span>
+      <span class="rb-sep">·</span>
+      <span class="rb-item rb-name">FOURIER</span>
+      <span class="rb-sep">·</span>
+      <span class="rb-item rb-mono">A = UΣVᵀ</span>
+      <span class="rb-sep">·</span>
+      <span class="rb-item rb-accent">Manifolds</span>
+      <span class="rb-sep">·</span>
+      <span class="rb-item rb-eq">∫<sub>∂Ω</sub> ω = ∫<sub>Ω</sub> dω</span>
+      <span class="rb-sep">·</span>
+      <span class="rb-item rb-name">BLACK–SCHOLES</span>
+      <span class="rb-sep">·</span>
+      <span class="rb-item rb-mono">∑ 1/n² = π²/6</span>
+      <span class="rb-sep">·</span>
+    </div>
   </div>
 </section>
 
@@ -376,8 +584,11 @@
 <script src="assets/katex/katex.min.js"></script>
 <script src="assets/data/treatise.js"></script>
 <script src="assets/data/curriculum.js"></script>
+<script src="assets/js/vendor/three.min.js"></script>
 <script src="assets/js/app.js"></script>
 <script src="assets/js/hero-plate.js"></script>
 <script src="assets/js/home.js"></script>
+<script src="assets/js/atelier-3d.js"></script>
+<script src="assets/js/inspector.js"></script>
 </body>
 </html>

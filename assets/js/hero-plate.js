@@ -204,8 +204,8 @@
       ctx.stroke();
       ctx.restore();
 
-      // Synthesized waveform
-      ctx.beginPath();
+      // Synthesized waveform with luminous gradient fill & optical bloom
+      const wavePts = [];
       for (let i = 0; i <= 220; i++) {
         const frac = i / 220;
         const phase = t - frac * Math.PI * 2.2;
@@ -214,16 +214,57 @@
           const n = 2 * k + 1;
           sum += Math.sin(n * phase) / n;
         }
-        const px = waveLeft + frac * waveW;
-        const py = cy - baseR * sum;
-        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        wavePts.push([waveLeft + frac * waveW, cy - baseR * sum]);
       }
+
+      // Soft subtle area wash under waveform (crisp, zero blurry smudge)
+      ctx.save();
+      const waveGrad = ctx.createLinearGradient(0, cy - baseR, 0, cy + baseR);
+      waveGrad.addColorStop(0, pal.red + "20");
+      waveGrad.addColorStop(0.5, pal.red + "03");
+      waveGrad.addColorStop(1, pal.blue + "18");
+      ctx.beginPath();
+      ctx.moveTo(waveLeft, cy);
+      wavePts.forEach(function (pt) { ctx.lineTo(pt[0], pt[1]); });
+      ctx.lineTo(waveLeft + waveW, cy);
+      ctx.closePath();
+      ctx.fillStyle = waveGrad;
+      ctx.fill();
+
+      // Razor-crisp synthesized curve
+      ctx.beginPath();
+      wavePts.forEach(function (pt, i) { if (i === 0) ctx.moveTo(pt[0], pt[1]); else ctx.lineTo(pt[0], pt[1]); });
       ctx.strokeStyle = pal.red;
-      ctx.lineWidth = 2.1;
+      ctx.lineWidth = 2.0;
       ctx.lineJoin = "round";
       ctx.stroke();
+      ctx.restore();
 
-      // Live stylus dot
+      // Interactive pointer crosshair scrub along the waveform
+      if (hoverPt && hoverPt.x >= waveLeft && hoverPt.x <= waveLeft + waveW) {
+        const idx = Math.max(0, Math.min(wavePts.length - 1, Math.round(((hoverPt.x - waveLeft) / waveW) * (wavePts.length - 1))));
+        const hp = wavePts[idx];
+        ctx.save();
+        ctx.strokeStyle = pal.gold;
+        ctx.setLineDash([2, 3]);
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(hp[0], cy - baseR * 1.3); ctx.lineTo(hp[0], cy + baseR * 1.3);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.beginPath();
+        ctx.arc(hp[0], hp[1], 4, 0, Math.PI * 2);
+        ctx.fillStyle = pal.gold;
+        ctx.fill();
+        ctx.fillStyle = pal.fg;
+        ctx.font = "10px 'JetBrains Mono', monospace";
+        ctx.textAlign = hp[0] > waveLeft + waveW * 0.72 ? "right" : "left";
+        const amp = ((cy - hp[1]) / baseR).toFixed(2);
+        ctx.fillText("f = " + amp, hp[0] + (hp[0] > waveLeft + waveW * 0.72 ? -8 : 8), hp[1] - 8);
+        ctx.restore();
+      }
+
+      // Crisp stylus points
       ctx.beginPath();
       ctx.arc(x, y, 4, 0, Math.PI * 2);
       ctx.fillStyle = pal.red;
