@@ -158,7 +158,7 @@
       case "figure":
         return '<figure class="fig-plate" data-fig-src="' + esc(b.src) + '" data-fig-num="' + esc(b.num) + '">' +
           '<div class="fig-media" role="button" tabindex="0" aria-label="Zoom Figure ' + esc(b.num) + '">' +
-            '<img src="' + esc(b.src) + '" alt="Figure ' + esc(b.num) + '" loading="lazy">' +
+            '<img src="' + esc(b.src) + '" alt="Figure ' + esc(b.num) + '">' +
             '<span class="fig-zoom-hint">Click to inspect full plate ↗</span>' +
           "</div>" +
           '<figcaption class="fig-caption">' + renderRuns(b.caption) + "</figcaption>" +

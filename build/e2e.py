@@ -59,21 +59,21 @@ with sync_playwright() as p:
           pg.get_attribute("html", "data-theme") == "light")
     check("landing: stats rendered", len(pg.query_selector_all("#statStrip .stat")) == 6)
     check("landing: volume cards (5 volumes)", len(pg.query_selector_all(".vol")) == 5)
-    check("landing: chapter cards (31 chapters)", len(pg.query_selector_all(".ch-card")) == 31)
+    check("landing: chapter cards (36 chapters)", len(pg.query_selector_all(".ch-card")) == 36)
     check("landing: Download PDF Book button present & downloadable",
           pg.is_visible("#heroPdfBtn") and
-          pg.request.get(f"http://127.0.0.1:{PORT}/assets/pdf/MATHEMATICA_Complete_Treatise.pdf").body()[:5] == b"%PDF-")
+          pg.request.get(f"http://127.0.0.1:{PORT}/assets/pdf/TheUnabridgedEncyclopediaofMathematics.pdf").body()[:5] == b"%PDF-")
     check("landing: feature ledger cells", len(pg.query_selector_all(".feat")) >= 6)
     check("landing: visual plates gallery loaded",
           len(pg.query_selector_all("#platesGrid .plate-card")) >= 6)
     broken_imgs = pg.evaluate(
         "[...document.images].filter(i => !i.complete || i.naturalWidth === 0).map(i => i.src)")
     check("landing: all plate images loaded cleanly", not broken_imgs, broken_imgs)
-    # Expand all 16 visual plates & open lightbox
+    # Expand all 17 visual plates & open lightbox
     pg.click("#togglePlates")
     pg.wait_for_timeout(300)
-    check("landing: expands all 16 visual plates",
-          len(pg.query_selector_all("#platesGrid .plate-card")) == 16)
+    check("landing: expands all 17 visual plates",
+          len(pg.query_selector_all("#platesGrid .plate-card")) == 17)
     pg.click("#platesGrid [data-plate-zoom]")
     pg.wait_for_timeout(250)
     check("landing: figure lightbox opens", pg.is_visible(".lightbox.open"))
@@ -109,8 +109,8 @@ with sync_playwright() as p:
           len(pg.query_selector_all(".ch-card")) == 12)
     pg.click('.chip[data-vol="5"]')
     pg.wait_for_timeout(250)
-    check("landing: volume filter (Vol V = 8 chapters)",
-          len(pg.query_selector_all(".ch-card")) == 8)
+    check("landing: volume filter (Vol V = 13 chapters)",
+          len(pg.query_selector_all(".ch-card")) == 13)
 
     # Theme toggle light -> dark -> light
     pg.click("[data-theme-toggle]")
@@ -165,12 +165,12 @@ with sync_playwright() as p:
           pg.evaluate("""() => [...document.querySelectorAll('#ch1-1-1 + .sec-body .mx')]
               .every(el => getComputedStyle(el).display === 'inline' || getComputedStyle(el).display === 'block')"""))
     check_support(pg, "reader", 1)
-    check("reader: treatise has 126 sections",
-          pg.evaluate("window.TREATISE.meta.stats.sections") == 126)
-    check("reader: 819 worked solutions",
-          pg.evaluate("window.TREATISE.meta.stats.examples + window.TREATISE.meta.stats.problems") == 819)
-    check("reader: 16 figures in treatise metadata",
-          pg.evaluate("window.TREATISE.meta.stats.figures") == 16)
+    check("reader: treatise has 146 sections",
+          pg.evaluate("window.TREATISE.meta.stats.sections") == 146)
+    check("reader: 855 worked solutions",
+          pg.evaluate("window.TREATISE.meta.stats.examples + window.TREATISE.meta.stats.problems") == 855)
+    check("reader: 17 figures in treatise metadata",
+          pg.evaluate("window.TREATISE.meta.stats.figures") == 17)
     check("reader: toc entries", len(pg.query_selector_all(".toc a")) > 100)
     check("reader: katex spans", len(pg.query_selector_all(".katex")) > 30)
     check("reader: section headings", len(pg.query_selector_all(".sec-head")) >= 4)
@@ -222,12 +222,13 @@ with sync_playwright() as p:
     check("reader: exam 22.1 solution reveals on click",
           exam_cards[0].query_selector(".tcard-solution").is_visible())
 
-    # Volume V checks: Ch. 25 (Fig 13), Ch. 27 (Fig 14), Ch. 28 (Fig 15), Ch. 30 (Fig 16 + Kalman Theorem)
+    # Volume V checks: Ch. 25 (Fig 13), Ch. 27 (Fig 14), Ch. 28 (Fig 15), Ch. 30 (Fig 16), Ch. 35 (Fig 17 + Turing/Gödel/Chaos)
     for ch_n, fig_label, kw in [
         (25, "Figure 13", "Euler"),
         (27, "Figure 14", "Residue"),
         (28, "Figure 15", "Stokes"),
         (30, "Figure 16", "Kalman"),
+        (35, "Figure 17", "Halting"),
     ]:
         pg.goto(f"http://127.0.0.1:{PORT}/reader.html#ch{ch_n}", wait_until="networkidle")
         pg.wait_for_timeout(700)
@@ -235,6 +236,13 @@ with sync_playwright() as p:
               "VOLUME V" in pg.inner_text(".ch-head .vol-pill").upper() and
               pg.evaluate("document.querySelector('.fig-plate img')?.naturalWidth > 1000") and
               kw in pg.inner_text(".tcard.theorem"))
+
+    # Encyclopedia Ch. 31-34 spot check (Logic, Variations, Causality, Category Theory/Yoneda)
+    for ch_n, kw in [(31, "Cantor"), (32, "Euler"), (33, "Cramér"), (34, "Brouwer")]:
+        pg.goto(f"http://127.0.0.1:{PORT}/reader.html#ch{ch_n}", wait_until="networkidle")
+        pg.wait_for_timeout(600)
+        check(f"reader: Encyclopedia Ch. {ch_n} loads theorem ({kw})",
+              kw in pg.inner_text(".tcard.theorem") and pg.is_visible(".ped-intuition"))
 
     # Next / Prev + Expand All + Mark Read
     pg.goto(f"http://127.0.0.1:{PORT}/reader.html#ch17", wait_until="networkidle")
@@ -304,19 +312,19 @@ with sync_playwright() as p:
     pg.goto(f"http://127.0.0.1:{PORT}/glossary.html", wait_until="networkidle")
     pg.wait_for_timeout(800)
     check_support(pg, "glossary", 1)
-    check("glossary: 112 concepts rendered",
-          len(pg.query_selector_all("#gTerms .g-entry")) == 112)
+    check("glossary: 134 concepts rendered",
+          len(pg.query_selector_all("#gTerms .g-entry")) == 134)
     check("glossary: KaTeX rendered inside concept definitions",
-          len(pg.query_selector_all("#gTerms .katex")) > 150)
+          len(pg.query_selector_all("#gTerms .katex")) > 180)
     pg.click('.chip[data-mode="formulas"]')
     pg.wait_for_timeout(450)
-    check("glossary: 58 formulas rendered in KaTeX",
-          len(pg.query_selector_all("#gFormulas .formula-card")) == 58 and
-          len(pg.query_selector_all("#gFormulas .katex")) >= 58)
+    check("glossary: 70 formulas rendered in KaTeX",
+          len(pg.query_selector_all("#gFormulas .formula-card")) == 70 and
+          len(pg.query_selector_all("#gFormulas .katex")) >= 70)
     pg.click('.chip[data-mode="theorems"]')
     pg.wait_for_timeout(450)
-    check("glossary: 30 theorem index rows",
-          len(pg.query_selector_all("#gTheorems .g-theorem")) == 30)
+    check("glossary: 44 theorem index rows",
+          len(pg.query_selector_all("#gTheorems .g-theorem")) == 44)
     pg.click('.chip[data-mode="terms"]')
     pg.wait_for_timeout(250)
     before_filter = len(pg.query_selector_all("#gTerms .g-entry"))

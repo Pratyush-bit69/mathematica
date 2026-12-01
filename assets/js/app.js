@@ -452,7 +452,7 @@
 
     function render(q) {
       if (!q || q.trim().length < 2) {
-        results.innerHTML = '<div class="modal-empty">Type at least two characters to search across all 22 chapters, 720 worked solutions, 21 proofs, and 12 visual plates.</div>';
+        results.innerHTML = '<div class="modal-empty">Type at least two characters to search across all 36 chapters, 855 worked solutions, 44 formal proofs, and 17 visual plates.</div>';
         current = []; sel = 0;
         setFoot(0, q);
         return;

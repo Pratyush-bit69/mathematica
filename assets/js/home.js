@@ -50,7 +50,7 @@
     2: "Move between coordinates, conics and calculus, then solve bounded areas and first-order ODEs with confidence.",
     3: "Derive every trigonometric identity in two lines, reason in 3D vector spaces, solve LPs, and master Bayes & variance.",
     4: "Derive and implement the exact mathematics powering Transformers, Diffusion models, RLHF, Itô calculus, and options pricing.",
-    5: "Master Number Theory & Cryptography, Abstract Algebra & Galois Theory, Spectral Graph Theory, Real & Complex Analysis, Manifolds & Lie Groups, PDEs, Game Theory, and Time Series / Kalman Filtering."
+    5: "Master Number Theory & Cryptography, Abstract Algebra & Galois Theory, Spectral Graph Theory, Real & Complex Analysis, Manifolds, Lie Groups & Variations, PDEs, Game Theory, Time Series, Formal Logic, Lebesgue/Martingales/Causality, Algebraic Topology & Category Theory, and Computability, Gödel & Chaos."
   };
 
   function renderVolumes() {
@@ -191,8 +191,8 @@
     { tag: "Rigour", t: "Proof-driven throughout",
       d: "Every theorem states its hypotheses, proves its claim line by line, and is immediately reused across the next chapters.",
       m: "\\text{Theorem } 1.1:\\; (A\\cup B)^{c}=A^{c}\\cap B^{c}" },
-    { tag: "Practice", t: "819 worked solutions across 4 tiers",
-      d: "142 worked examples and 677 graded problems arranged from warm-up drills to pure math, quant & AI research extensions — every derivation included.",
+    { tag: "Practice", t: "855 worked solutions across 4 tiers",
+      d: "154 worked examples and 701 graded problems arranged from warm-up drills to pure math, quant & AI research extensions — every derivation included.",
       m: "B_{n+1}=\\sum_{k=0}^{n}\\binom{n}{k}B_k" },
     { tag: "Pedagogy", t: "Plain-English intuition & walkthroughs",
       d: "Every theory section opens with intuitive mental models, walks through a concrete numerical calculation step by step, and warns of common traps.",
