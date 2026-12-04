@@ -178,7 +178,7 @@
     const uniforms = {
       uTime: { value: 0 },
       uMode: { value: 0 },
-      uDark: { value: isDark() ? 1.0 : 0.0 },
+      uDark: { value: 1.0 },
       uAccent: { value: new THREE.Color(VOLS[0].acc) },
       uSecondary: { value: new THREE.Color(VOLS[0].sec) }
     };
@@ -213,8 +213,8 @@
     lGeo.setAttribute("position", new THREE.BufferAttribute(lPos, 3));
     lGeo.setAttribute("color", new THREE.BufferAttribute(lCol, 3));
     function paintLorenz() {
-      cA.setHex(isDark() ? 0x76afe2 : 0x1b4d7e);
-      cB.setHex(isDark() ? 0xe06755 : 0xb33224);
+      cA.setHex(0x60a5fa);
+      cB.setHex(0xf46755);
       for (let i = 0; i < LORENZ_N; i++) {
         cTmp.copy(cA).lerp(cB, i / LORENZ_N);
         lCol[i * 3] = cTmp.r; lCol[i * 3 + 1] = cTmp.g; lCol[i * 3 + 2] = cTmp.b;
@@ -278,11 +278,14 @@
       if (btn) setMode(parseInt(btn.getAttribute("data-sc-vol"), 10));
     });
 
+    pMat.color.setHex(0xfbbf24);
+    tracer.material.color.setHex(0xfbbf24);
+
     document.addEventListener("themechange", function () {
-      uniforms.uDark.value = isDark() ? 1.0 : 0.0;
+      uniforms.uDark.value = 1.0;
       paintLorenz();
-      pMat.color.setHex(isDark() ? 0xf4c45a : 0xb83227);
-      tracer.material.color.setHex(isDark() ? 0xf4c45a : 0xb83227);
+      pMat.color.setHex(0xfbbf24);
+      tracer.material.color.setHex(0xfbbf24);
     });
 
     // Smooth drag-to-orbit physics

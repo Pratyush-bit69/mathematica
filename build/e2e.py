@@ -46,12 +46,60 @@ with sync_playwright() as p:
     b = p.chromium.launch(args=["--no-sandbox", "--disable-dev-shm-usage"])
     errors = []
 
-    # ------------------------------------------------------------ landing
+    # ------------------------------------------------- 0. PORTAL 3D HOME
     pg = b.new_page(viewport={"width": 1440, "height": 900})
-    pg.on("pageerror", lambda e: errors.append(("index", str(e))))
-    pg.on("console", lambda m: errors.append(("index", m.text))
+    pg.on("pageerror", lambda e: errors.append(("pageerror", str(e))))
+    pg.on("console", lambda m: errors.append(("console", m.text))
           if m.type == "error" else None)
+
+    shots_dir = "/tmp/verify_shots"
+    os.makedirs(shots_dir, exist_ok=True)
+
     pg.goto(f"http://127.0.0.1:{PORT}/index.html", wait_until="networkidle")
+    pg.wait_for_timeout(1200)
+    check("portal: title includes Education Should Be Free", "Education Should Be Free" in pg.title(), pg.title())
+    check("portal: 3D canvas mounted with non-zero size",
+          pg.evaluate("(() => { const c = document.getElementById('portalCanvas'); return c && c.width > 200 && c.height > 200; })()"))
+    for pm in ["math", "relativity", "quantum", "chaos", "orrery"]:
+        pg.click(f'.portal-mode-btn[data-portal-mode="{pm}"]')
+        pg.wait_for_timeout(220)
+        check(f"portal: 3D mode switches to {pm}",
+              "on" in (pg.get_attribute(f'.portal-mode-btn[data-portal-mode="{pm}"]', "class") or ""))
+    check("portal: both flagship subject cards visible",
+          pg.is_visible(".subject-card.is-math") and pg.is_visible(".subject-card.is-phys"))
+    check("portal: 6 upcoming subject cards rendered",
+          len(pg.query_selector_all(".upcoming-card")) == 6)
+    check("portal: 8 featured lab cards rendered",
+          len(pg.query_selector_all(".portal-lab-card")) == 8)
+    check("portal: 8 featured plates rendered & loaded",
+          len(pg.query_selector_all("#portalPlatesGrid .plate-card")) == 8 and
+          not pg.evaluate("[...document.images].filter(i => !i.complete || i.naturalWidth === 0).map(i => i.src)"))
+    pg.screenshot(path=f"{shots_dir}/portal-light.png")
+
+    # Cross-subject search on portal
+    pg.keyboard.press("/")
+    pg.wait_for_timeout(300)
+    pg.fill("#searchInput", "Schrödinger")
+    pg.wait_for_timeout(350)
+    check("portal search: finds Physics Schrödinger results",
+          len(pg.query_selector_all(".sr")) > 0 and
+          "physics" in pg.inner_text("#searchResults").lower())
+    pg.fill("#searchInput", "Galois")
+    pg.wait_for_timeout(350)
+    check("portal search: finds Math Galois results",
+          len(pg.query_selector_all(".sr")) > 0 and
+          "math" in pg.inner_text("#searchResults").lower())
+    pg.keyboard.press("Escape")
+    pg.wait_for_timeout(200)
+
+    pg.click("[data-theme-toggle]")
+    pg.wait_for_timeout(400)
+    pg.screenshot(path=f"{shots_dir}/portal-dark.png")
+    pg.click("[data-theme-toggle]")
+    pg.wait_for_timeout(250)
+
+    # ------------------------------------------------------------ mathematics landing
+    pg.goto(f"http://127.0.0.1:{PORT}/mathematics.html", wait_until="networkidle")
     pg.wait_for_timeout(1000)
 
     check("landing: hero title", "MATHEMATICA" in pg.title(), pg.title())
@@ -334,7 +382,90 @@ with sync_playwright() as p:
     check("glossary: filter works", 0 < after_filter < before_filter,
           f"{after_filter} of {before_filter}")
 
-    # --------------------------------------------------- mobile (all 5 pages)
+    # --------------------------------------------------- PHYSICS SUITE (4 pages)
+    pg.goto(f"http://127.0.0.1:{PORT}/physics.html", wait_until="networkidle")
+    pg.wait_for_timeout(1000)
+    check("physics: page title", "PHYSICA" in pg.title(), pg.title())
+    check("physics: 6 stat strip items", len(pg.query_selector_all("#physStatStrip .stat")) == 6)
+    check("physics: 16 part cards", len(pg.query_selector_all("#partsGrid .part-card")) == 16)
+    check("physics: 65 chapter/appendix cards", len(pg.query_selector_all("#physChapterGrid .ch-card")) == 65)
+    check("physics: 407p PDF downloadable",
+          pg.is_visible("#physHeroPdfBtn") and
+          pg.request.get(f"http://127.0.0.1:{PORT}/assets/pdf/TheCompleteCompendiumofPhysicsZerotoHero.pdf").body()[:5] == b"%PDF-")
+    for ptab in ["optics", "quantum", "spacetime", "kepler"]:
+        pg.click(f'[data-phys-plate="{ptab}"]')
+        pg.wait_for_timeout(120)
+        check(f"physics: specimen plate switches to {ptab}",
+              "on" in (pg.get_attribute(f'[data-phys-plate="{ptab}"]', "class") or ""))
+    pg.click("#physTogglePlates")
+    pg.wait_for_timeout(500)
+    check("physics: expands all 32 scientific plates",
+          len(pg.query_selector_all("#physPlatesGrid .plate-card")) == 32)
+    broken_phys = pg.evaluate(
+        "[...document.images].filter(i => !i.complete || i.naturalWidth === 0).map(i => i.src)")
+    check("physics: all 32 plate images loaded cleanly", not broken_phys, broken_phys)
+    pg.click("#physPlatesGrid [data-phys-zoom]")
+    pg.wait_for_timeout(250)
+    check("physics: plate lightbox opens", pg.is_visible(".lightbox.open"))
+    pg.keyboard.press("Escape")
+    pg.wait_for_timeout(200)
+    pg.screenshot(path=f"{shots_dir}/physics-landing.png")
+
+    # Physics Reader spot checks across Ch 1, 18, 24, 45, 60, App A, App B
+    for pch, kw in [
+        ("1", "Mathematical Architecture"),
+        ("18", "Foundations of Quantum"),
+        ("24", "Kerr"),
+        ("45", "Master Formula"),
+        ("60", "Landmark Experiments"),
+        ("A", "Appendix A"),
+        ("B", "Appendix B"),
+    ]:
+        pg.goto(f"http://127.0.0.1:{PORT}/physics-reader.html#ch{pch}", wait_until="networkidle")
+        pg.wait_for_timeout(600)
+        check(f"physics-reader: #ch{pch} renders ({kw})",
+              kw.lower() in pg.inner_text("#physContent").lower() and
+              pg.evaluate("document.querySelectorAll('.katex-error').length") == 0)
+
+    pg.goto(f"http://127.0.0.1:{PORT}/physics-reader.html#ch1", wait_until="networkidle")
+    pg.wait_for_timeout(700)
+    check("physics-reader: Ch 1 has Intuition, Fundamental Law, Fig 1.1 & Graded Problems",
+          pg.is_visible(".ped-intuition") and pg.is_visible(".ped-law") and
+          pg.evaluate("document.querySelector('.fig-plate img')?.naturalWidth > 1000") and
+          len(pg.query_selector_all(".tcard.prob")) == 6)
+    # Open first Graded Problem's Appendix A solution
+    pg.click(".tcard.prob .tcard-toggle")
+    pg.wait_for_timeout(200)
+    check("physics-reader: Appendix A solution reveals on click",
+          pg.is_visible(".tcard.prob .tcard-solution"))
+    pg.screenshot(path=f"{shots_dir}/physics-reader.png")
+
+    # Physics Lab (all 8 instruments)
+    pg.goto(f"http://127.0.0.1:{PORT}/physics-lab.html", wait_until="networkidle")
+    pg.wait_for_timeout(600)
+    for t in ["projectile", "orbits", "oscillator", "optics", "fields", "relativity", "quantum", "thermo"]:
+        pg.click(f'#physLabTabs .tab[data-tab="{t}"]')
+        pg.wait_for_timeout(300)
+        check(f"physics-lab: {t} pane visible", pg.is_visible(f'.tabpane[data-pane="{t}"]'))
+    pg.click('#physLabTabs .tab[data-tab="orbits"]')
+    pg.wait_for_timeout(350)
+    pg.screenshot(path=f"{shots_dir}/physics-lab.png")
+
+    # Physics Reference Atlas (5 modes)
+    pg.goto(f"http://127.0.0.1:{PORT}/physics-glossary.html", wait_until="networkidle")
+    pg.wait_for_timeout(600)
+    check("physics-glossary: concepts rendered", len(pg.query_selector_all("#pgConcepts .g-entry")) >= 50)
+    for pm, sel in [
+        ("formulas", "#pgFormulas .formula-card"),
+        ("constants", "#pgConstants .phys-table tbody tr"),
+        ("experiments", "#pgExperiments .timeline-card"),
+        ("roadmap", "#pgRoadmap .mastery-item"),
+    ]:
+        pg.click(f'[data-pg-mode="{pm}"]')
+        pg.wait_for_timeout(350)
+        check(f"physics-glossary: {pm} mode rendered", len(pg.query_selector_all(sel)) >= 15)
+
+    # --------------------------------------------------- mobile (all 10 pages)
     mobile = b.new_page(viewport={"width": 390, "height": 844})
     mobile.on("pageerror", lambda e: errors.append(("mobile", str(e))))
     mobile.goto(f"http://127.0.0.1:{PORT}/reader.html#ch14", wait_until="networkidle")
@@ -358,9 +489,10 @@ with sync_playwright() as p:
     mobile.wait_for_timeout(200)
     check("mobile: toc closes on escape",
           mobile.get_attribute("#toc", "aria-hidden") == "true")
-    for path in ["index", "lab", "curriculum", "glossary"]:
+    for path in ["index", "mathematics", "lab", "curriculum", "glossary",
+                 "physics", "physics-reader", "physics-lab", "physics-glossary"]:
         mobile.goto(f"http://127.0.0.1:{PORT}/{path}.html", wait_until="networkidle")
-        mobile.wait_for_timeout(600)
+        mobile.wait_for_timeout(550)
         check(f"mobile: {path} zero horizontal overflow",
               mobile.evaluate("document.documentElement.scrollWidth - "
                               "document.documentElement.clientWidth") == 0)

@@ -1,5 +1,5 @@
 /* =======================================================================
-   MATHEMATICA — shared behaviour: theme, nav, search, lightbox, KaTeX util
+   EDUCATION SHOULD BE FREE — shared behaviour: theme, nav, search, lightbox, KaTeX util
    ======================================================================= */
 (function () {
   "use strict";
@@ -87,12 +87,12 @@
   function applyTheme(t) {
     document.documentElement.setAttribute("data-theme", t);
     const meta = $('meta[name="theme-color"]');
-    if (meta) meta.setAttribute("content", t === "dark" ? "#111216" : "#f8f5ee");
+    if (meta) meta.setAttribute("content", t === "dark" ? "#07090f" : "#f6f7fa");
     $$("[data-theme-icon]").forEach(function (el) {
       el.innerHTML = t === "dark" ? SUN : MOON;
     });
     $$("[data-theme-toggle]").forEach(function (btn) {
-      btn.setAttribute("title", t === "dark" ? "Switch to Archival Paper (light)" : "Switch to Obsidian Atelier (dark)");
+      btn.setAttribute("title", t === "dark" ? "Switch to Swiss Observatory (light)" : "Switch to Deep Space Obsidian (dark)");
     });
   }
 
@@ -123,6 +123,7 @@
       const href = (a.getAttribute("href") || "").split("#")[0].toLowerCase();
       if (href && href === here) a.classList.add("active");
       else if (href === "reader.html" && here.indexOf("reader") === 0) a.classList.add("active");
+      else if (href === "physics-reader.html" && here.indexOf("physics-reader") === 0) a.classList.add("active");
     });
 
     const links = $(".nav-links");
@@ -213,7 +214,7 @@
     $("#lbTitle", lb).textContent = title || "Treatise Visual Plate";
     const img = $("#lbImg", lb);
     img.src = src;
-    img.alt = title || "Mathematical figure";
+    img.alt = title || "Scientific figure";
     const cap = $("#lbCap", lb);
     cap.innerHTML = captionHtml || "";
     renderMathIn(cap);
@@ -228,9 +229,9 @@
   }
 
   /* ----------------------------------------------------------- search */
-  const CARD_TYPES = { theorem: 1, example: 1, problem: 1, exam: 1 };
+  const CARD_TYPES = { theorem: 1, example: 1, problem: 1, exam: 1, law: 1 };
   const CARD_LABEL = {
-    theorem: "Theorem", example: "Worked example", problem: "Problem", exam: "Final Exam"
+    theorem: "Theorem", example: "Worked example", problem: "Problem", exam: "Final Exam", law: "Fundamental Law"
   };
 
   function runsText(runs) {
@@ -247,14 +248,15 @@
     ready: false,
     build: function () {
       if (this.ready) return;
-      const T = window.TREATISE;
       const self = this;
 
       function push(entry) {
-        if (!entry.body || entry.body.length < 3) return;
+        if (!entry.body || entry.body.length < 2) return;
         self.entries.push(entry);
       }
 
+      /* 1. Mathematics Treatise (if loaded) */
+      const T = window.TREATISE;
       if (T) {
         T.chapters.forEach(function (ch) {
           const chapterTitle = titleParts(ch.title).title;
@@ -273,6 +275,7 @@
           const intro = introParts.filter(Boolean).join(" ");
           if (intro) {
             push({
+              subj: "Math",
               title: chapterTitle,
               kicker: "Chapter opener",
               ctx: chapterCtx,
@@ -299,6 +302,7 @@
                 const label = kind + (b.num ? " " + b.num : "");
                 const slug = String(b.num || "0").replace(/\./g, "-");
                 push({
+                  subj: "Math",
                   title: b.title || label,
                   kicker: label,
                   ctx: chapterCtx + " · §" + sec.num,
@@ -308,6 +312,7 @@
                 i = j - 1;
               } else if (b.type === "figure") {
                 push({
+                  subj: "Math",
                   title: "Figure " + b.num,
                   kicker: "Visual Plate",
                   ctx: chapterCtx + " · §" + sec.num,
@@ -328,6 +333,7 @@
 
             if (prose.length) {
               push({
+                subj: "Math",
                 title: sec.title,
                 kicker: "Section " + sec.num,
                 ctx: chapterCtx + " · §" + sec.num,
@@ -346,6 +352,7 @@
               return v.title + " " + v.channel;
             }).join(" ");
             push({
+              subj: "Math",
               title: sub.title,
               kicker: "Video " + sub.id,
               ctx: "Stage " + st.num,
@@ -353,6 +360,113 @@
               href: "curriculum.html#stage-" + st.num
             });
           });
+        });
+      }
+
+      /* 2. Physics Treatise & Glossary (if loaded) */
+      const PT = window.PHYSICS_TREATISE;
+      if (PT) {
+        PT.chapters.forEach(function (ch) {
+          const chId = ch.num;
+          const chCtx = typeof chId === "number" ? "Ch. " + chId : "Appendix " + chId;
+          const introParts = [];
+          if (ch.intuitionBox) introParts.push(runsText(ch.intuitionBox.runs));
+          (ch.intro || []).forEach(function (b) {
+            if (b.type === "example") {
+              push({
+                subj: "Physics",
+                title: b.title || ("Worked Example " + b.num),
+                kicker: "Example " + b.num,
+                ctx: chCtx,
+                body: runsText(b.statement) + " " + (b.children || []).map((c) => runsText(c.runs)).join(" "),
+                href: "physics-reader.html#ch" + chId
+              });
+            } else {
+              introParts.push(runsText(b.runs));
+            }
+          });
+          if (introParts.filter(Boolean).length) {
+            push({
+              subj: "Physics",
+              title: ch.title,
+              kicker: chCtx,
+              ctx: ch.level || "Physics",
+              body: introParts.filter(Boolean).join(" "),
+              href: "physics-reader.html#ch" + chId
+            });
+          }
+
+          (ch.sections || []).forEach(function (sec) {
+            const secHref = "physics-reader.html#ch" + chId + "-" + String(sec.num).replace(/\./g, "-");
+            const prose = [];
+            (sec.blocks || []).forEach(function (b) {
+              if (b.type === "example" || b.type === "problem") {
+                const label = (b.type === "example" ? "Example " : "Problem ") + (b.num || "");
+                const slug = String(b.num || "0").replace(/\./g, "-");
+                const childText = (b.children || []).map(function (c) { return runsText(c.runs); }).join(" ");
+                push({
+                  subj: "Physics",
+                  title: b.title || label,
+                  kicker: label,
+                  ctx: chCtx + " · §" + sec.num,
+                  body: runsText(b.statement || b.runs) + " " + childText,
+                  href: "physics-reader.html#p-ch" + chId + "-" + b.type + "-" + slug
+                });
+              } else if (b.type === "law") {
+                push({
+                  subj: "Physics",
+                  title: b.title || "Fundamental Law",
+                  kicker: "Fundamental Law",
+                  ctx: chCtx + " · §" + sec.num,
+                  body: runsText(b.runs),
+                  href: secHref
+                });
+              } else if (b.type === "figure") {
+                push({
+                  subj: "Physics",
+                  title: "Figure " + b.num,
+                  kicker: "Scientific Plate",
+                  ctx: chCtx + " · §" + sec.num,
+                  body: runsText(b.caption),
+                  href: secHref
+                });
+              } else {
+                const t = runsText(b.runs);
+                if (t) prose.push(t);
+              }
+            });
+            if (prose.length) {
+              push({
+                subj: "Physics",
+                title: sec.title,
+                kicker: "Section " + sec.num,
+                ctx: chCtx,
+                body: prose.join(" "),
+                href: secHref
+              });
+            }
+          });
+        });
+      }
+
+      const PG = window.PHYSICS_GLOSSARY;
+      if (PG && PG.concepts) {
+        PG.concepts.forEach(function (c) {
+          push({
+            subj: "Physics",
+            title: c.t,
+            kicker: "Glossary Concept",
+            ctx: "Ch. " + c.ch,
+            body: runsText(c.runs),
+            href: "physics-glossary.html"
+          });
+        });
+      }
+
+      /* 3. Lightweight Portal Cross-Subject Index (on index.html) */
+      if (window.PORTAL_INDEX && !T && !PT) {
+        (window.PORTAL_INDEX.entries || []).forEach(function (e) {
+          push(e);
         });
       }
 
@@ -366,7 +480,7 @@
       const out = [];
       for (let i = 0; i < this.entries.length; i++) {
         const e = this.entries[i];
-        const title = (e.kicker + " " + e.title).toLowerCase();
+        const title = (e.kicker + " " + e.title + " " + (e.subj || "")).toLowerCase();
         const hay = title + " " + e.body.toLowerCase();
         let score = 0;
         let ok = true;
@@ -414,6 +528,16 @@
     let sel = 0;
     let current = [];
 
+    function emptyHint() {
+      if (window.PORTAL_INDEX && !window.TREATISE && !window.PHYSICS_TREATISE) {
+        return "Type at least two characters to search across Mathematics (36 chapters), Physics (63 chapters), and 16 interactive labs.";
+      }
+      if (window.PHYSICS_TREATISE) {
+        return "Type at least two characters to search across 63 Physics chapters, 32 scientific plates, Fundamental Laws, worked examples & glossary.";
+      }
+      return "Type at least two characters to search across all 36 chapters, 855 worked solutions, 44 formal proofs, and 17 visual plates.";
+    }
+
     function open() {
       modal.classList.add("open");
       document.body.style.overflow = "hidden";
@@ -444,7 +568,7 @@
     function setFoot(n, q) {
       const foot = $("#searchFoot");
       if (!foot) return;
-      if (!q || q.trim().length < 2) foot.textContent = "Searches treatise, proofs & plates";
+      if (!q || q.trim().length < 2) foot.textContent = "Searches chapters, theorems, plates & labs";
       else if (!n) foot.textContent = "No results";
       else if (n > 40) foot.textContent = "40 of " + n + " results";
       else foot.textContent = n + " result" + (n === 1 ? "" : "s");
@@ -452,7 +576,7 @@
 
     function render(q) {
       if (!q || q.trim().length < 2) {
-        results.innerHTML = '<div class="modal-empty">Type at least two characters to search across all 36 chapters, 855 worked solutions, 44 formal proofs, and 17 visual plates.</div>';
+        results.innerHTML = '<div class="modal-empty">' + emptyHint() + "</div>";
         current = []; sel = 0;
         setFoot(0, q);
         return;
@@ -465,8 +589,10 @@
       }
       results.innerHTML = current.map(function (r, i) {
         const body = snippet(r.e.body, q, 185);
+        const subjCls = r.e.subj ? (" is-" + String(r.e.subj).toLowerCase()) : "";
+        const subjTag = r.e.subj ? '<span class="sr-subj' + subjCls + '">' + escapeHtml(r.e.subj) + "</span>" : "";
         return '<a class="sr' + (i === sel ? " sel" : "") + '" href="' + r.e.href + '">' +
-          '<div class="t"><span class="sr-kind">' + highlight(r.e.kicker, q) + '</span>' +
+          '<div class="t">' + subjTag + '<span class="sr-kind">' + highlight(r.e.kicker, q) + '</span>' +
           '<span class="sr-title">' + highlight(r.e.title, q) + "</span></div>" +
           '<div class="c"><span class="badge badge-gold">' + escapeHtml(r.e.ctx) + "</span>" +
           '<span class="snippet">' + highlight(body, q) + "</span></div></a>";
@@ -581,7 +707,7 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();
 
-  window.Mathematica = {
+  const api = {
     Index: Index,
     escapeHtml: escapeHtml,
     highlight: highlight,
@@ -593,4 +719,6 @@
     openLightbox: openLightbox,
     closeLightbox: closeLightbox
   };
+  window.Mathematica = api;
+  window.ESBF = api;
 })();

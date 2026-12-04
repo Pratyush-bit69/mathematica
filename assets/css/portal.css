@@ -1,0 +1,870 @@
+/* ==========================================================================
+   EDUCATION SHOULD BE FREE — Multi-Subject Portal & Physics Suite Styles
+   Harmonizes seamlessly with Archival Paper (light) & Obsidian Atelier (dark).
+   ========================================================================== */
+
+:root {
+  --phys: #1b4d7e;
+  --phys-hover: #143a60;
+  --phys-soft: rgba(27, 77, 126, 0.085);
+  --phys-line: rgba(27, 77, 126, 0.30);
+
+  --quantum: #5b3cc4;
+  --quantum-soft: rgba(91, 60, 196, 0.09);
+  --quantum-line: rgba(91, 60, 196, 0.30);
+}
+
+html[data-theme="dark"] {
+  --phys: #76afe2;
+  --phys-hover: #9bc5ec;
+  --phys-soft: rgba(118, 175, 226, 0.13);
+  --phys-line: rgba(118, 175, 226, 0.36);
+
+  --quantum: #a892f5;
+  --quantum-soft: rgba(168, 146, 245, 0.13);
+  --quantum-line: rgba(168, 146, 245, 0.36);
+}
+
+/* --------------------------------------------------- Unified Header Nav */
+.nav-inner { max-width: 1360px; }
+.nav-links { gap: 2px; }
+.nav-links a { white-space: nowrap; padding: 6px 9px; }
+.brand { min-width: 0; flex-shrink: 0; }
+.brand > span:last-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  white-space: nowrap;
+}
+.brand-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border: 1px solid var(--line-strong);
+  color: var(--fg-mute);
+  background: var(--bg-panel);
+  margin-left: 2px;
+}
+.brand-pill.is-math { color: var(--accent); border-color: var(--accent-line); background: var(--accent-soft); }
+.brand-pill.is-phys { color: var(--phys); border-color: var(--phys-line); background: var(--phys-soft); }
+
+@media (max-width: 1360px) {
+  .brand-pill { display: none; }
+  .nav-links a { padding: 5px 8px; font-size: 12.5px; }
+}
+@media (max-width: 1180px) {
+  .nav-support span { display: none; }
+  .nav-support { padding: 0 8px; }
+}
+@media (max-width: 980px) {
+  #toggleAll, #physToggleAll { display: none; }
+}
+@media (max-width: 640px) {
+  .brand { flex-shrink: 1; }
+}
+@media (max-width: 520px) {
+  .brand > span:last-child b {
+    font-size: 13px;
+    max-width: 148px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .progress-ring { display: none; }
+}
+.katex-display, .display, .sym-table-scroll, .phys-table-wrap, .subject-eq, .fmath {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+.reader-main, .sec-wrap, .sec-body, .tcard, .tcard-statement, .tcard-solution, .feat, .preview-main, .preview-aside {
+  min-width: 0;
+  max-width: 100%;
+}
+.nav { max-width: 100vw; }
+.nav-tray, .nav-tray-inner { max-width: 100vw; }
+@media (max-width: 640px) {
+  .nav-inner { gap: 8px; padding: 0 12px; }
+  .nav-tools { gap: 4px; flex-shrink: 0; }
+}
+
+.nav-links .nav-switch {
+  border: 1px solid var(--line-strong);
+  background: var(--bg-panel);
+  color: var(--fg);
+  font-weight: 600;
+}
+.nav-links .nav-switch:hover {
+  border-color: var(--phys-line);
+  background: var(--phys-soft);
+  color: var(--phys);
+}
+.nav-links .nav-switch.is-math:hover {
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+/* ------------------------------------------- 3D Interactive Portal Hero */
+.portal-hero {
+  position: relative;
+  min-height: calc(100vh - var(--nav-h));
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+  padding: clamp(22px, 3vw, 40px) 0 0;
+  border-bottom: 1px solid var(--line);
+  background:
+    radial-gradient(ellipse 80% 60% at 62% 44%, var(--phys-soft), transparent 68%),
+    radial-gradient(ellipse 60% 50% at 32% 58%, var(--accent-soft), transparent 70%),
+    var(--bg);
+}
+
+.portal-canvas-wrap {
+  position: relative;
+  width: 100%;
+  min-height: clamp(460px, 64vh, 660px);
+  display: grid;
+  grid-template-columns: minmax(0, 1.02fr) minmax(0, 1.25fr);
+  align-items: center;
+  gap: clamp(20px, 3.5vw, 44px);
+}
+
+.portal-stage {
+  position: relative;
+  width: 100%;
+  height: clamp(440px, 60vh, 620px);
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background:
+    radial-gradient(circle at 50% 48%, rgba(27, 77, 126, 0.08), transparent 65%),
+    var(--bg-elev);
+  overflow: hidden;
+  box-shadow: var(--shadow-lg);
+}
+html[data-theme="dark"] .portal-stage {
+  background:
+    radial-gradient(circle at 50% 48%, rgba(118, 175, 226, 0.12), rgba(12, 13, 16, 0.96) 72%);
+}
+
+.portal-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: grab;
+  touch-action: none;
+}
+.portal-canvas:active { cursor: grabbing; }
+
+.portal-stage-top {
+  position: absolute;
+  top: 14px;
+  left: 16px;
+  right: 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.portal-live-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  background: color-mix(in srgb, var(--bg-elev) 82%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid var(--line-strong);
+  color: var(--fg-soft);
+}
+.portal-live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent-3);
+  box-shadow: 0 0 8px var(--accent-3);
+}
+
+.portal-stage-btns {
+  display: flex;
+  gap: 6px;
+  pointer-events: auto;
+}
+.portal-mini-btn {
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 7px;
+  border: 1px solid var(--line-strong);
+  background: color-mix(in srgb, var(--bg-elev) 86%, transparent);
+  backdrop-filter: blur(10px);
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--fg-soft);
+  cursor: pointer;
+  transition: background var(--t), border-color var(--t), color var(--t);
+}
+.portal-mini-btn:hover {
+  background: var(--bg-elev);
+  border-color: var(--fg);
+  color: var(--fg);
+}
+
+.portal-tooltip {
+  position: absolute;
+  pointer-events: none;
+  z-index: 4;
+  padding: 8px 12px;
+  border-radius: 9px;
+  border: 1px solid var(--line-strong);
+  background: color-mix(in srgb, var(--bg-elev) 92%, transparent);
+  backdrop-filter: blur(12px);
+  box-shadow: var(--shadow-md);
+  font-family: var(--sans);
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--fg);
+  opacity: 0;
+  transform: translate(-50%, -115%);
+  transition: opacity 140ms ease;
+  white-space: nowrap;
+}
+.portal-tooltip.show { opacity: 1; }
+.portal-tooltip b { display: block; font-size: 12.5px; }
+.portal-tooltip span { font-family: var(--mono); font-size: 10.5px; color: var(--fg-mute); }
+
+.portal-hud {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 14px;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.portal-hud-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--bg-elev) 84%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  pointer-events: auto;
+}
+
+.portal-mode-dock {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.portal-mode-btn {
+  padding: 5px 10px;
+  border-radius: 7px;
+  border: 1px solid transparent;
+  background: transparent;
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 550;
+  color: var(--fg-mute);
+  cursor: pointer;
+  transition: all var(--t);
+}
+.portal-mode-btn:hover {
+  color: var(--fg);
+  background: var(--bg-inset);
+}
+.portal-mode-btn.on {
+  background: var(--fg);
+  color: var(--bg);
+}
+
+.portal-param-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--fg-mute);
+}
+.portal-param-wrap input[type="range"] {
+  width: 96px;
+  accent-color: var(--phys);
+  cursor: pointer;
+}
+.portal-param-wrap b {
+  color: var(--fg);
+  min-width: 28px;
+  text-align: right;
+}
+
+.portal-eq-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0 4px;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--fg-mute);
+}
+.portal-eq-strip a {
+  color: var(--phys);
+  font-weight: 600;
+  pointer-events: auto;
+}
+.portal-eq-strip a:hover { text-decoration: underline; }
+
+.portal-copy h1 {
+  font-family: var(--serif);
+  font-size: clamp(2.4rem, 4.4vw, 3.85rem);
+  font-weight: 500;
+  line-height: 1.03;
+  letter-spacing: -0.025em;
+  margin: 10px 0 14px;
+}
+.portal-copy h1 em {
+  font-style: italic;
+  color: var(--accent);
+}
+.portal-manifesto {
+  font-size: clamp(1.02rem, 1.35vw, 1.18rem);
+  line-height: 1.62;
+  color: var(--fg-soft);
+  max-width: 52ch;
+  margin: 0 0 22px;
+}
+.portal-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-bottom: 20px;
+}
+.portal-pill {
+  font-family: var(--mono);
+  font-size: 11px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--bg-elev);
+  color: var(--fg-mute);
+}
+.portal-pill.is-live {
+  border-color: var(--accent-3-line);
+  background: var(--accent-3-soft);
+  color: var(--accent-3);
+}
+
+/* ----------------------------------------- Flagship Subject Atlas Cards */
+.subject-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+}
+.subject-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: clamp(24px, 3vw, 34px);
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--bg-elev);
+  transition: border-color var(--t), box-shadow var(--t), transform var(--t);
+}
+.subject-card:hover {
+  border-color: var(--line-strong);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+}
+.subject-card.is-math { border-top: 3px solid var(--accent); }
+.subject-card.is-phys { border-top: 3px solid var(--phys); }
+
+.subject-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.subject-badge {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-weight: 600;
+}
+.subject-card.is-math .subject-badge {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border: 1px solid var(--accent-line);
+}
+.subject-card.is-phys .subject-badge {
+  background: var(--phys-soft);
+  color: var(--phys);
+  border: 1px solid var(--phys-line);
+}
+.subject-status {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: var(--accent-3);
+}
+.subject-card h3 {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: clamp(1.6rem, 2.3vw, 2.05rem);
+  font-weight: 500;
+  letter-spacing: -0.015em;
+}
+.subject-desc {
+  margin: 0;
+  color: var(--fg-soft);
+  font-size: 15.5px;
+  line-height: 1.62;
+}
+.subject-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  padding: 12px;
+  border-radius: 10px;
+  background: var(--bg-panel);
+  border: 1px solid var(--line);
+}
+.subject-metrics div b {
+  display: block;
+  font-family: var(--sans);
+  font-size: 17px;
+  font-weight: 650;
+  color: var(--fg);
+}
+.subject-metrics div span {
+  font-family: var(--mono);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--fg-mute);
+}
+.subject-eq {
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: var(--bg-inset);
+  border: 1px solid var(--line);
+  overflow-x: auto;
+  text-align: center;
+}
+.subject-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 4px;
+}
+
+/* ---------------------------------------------- Upcoming Subjects Grid */
+.upcoming-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 26px;
+}
+.upcoming-card {
+  padding: 18px 20px;
+  border-radius: 12px;
+  border: 1px dashed var(--line-strong);
+  background: var(--bg-panel);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.upcoming-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.upcoming-top span {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--fg-faint);
+}
+.upcoming-card h4 {
+  margin: 0;
+  font-family: var(--sans);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--fg);
+}
+.upcoming-card p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--fg-mute);
+}
+
+/* ------------------------------------------- Portal Labs Showcase Strip */
+.portal-lab-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+.portal-lab-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 18px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--bg-elev);
+  transition: border-color var(--t), transform var(--t), box-shadow var(--t);
+}
+.portal-lab-card:hover {
+  border-color: var(--line-strong);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+.portal-lab-kicker {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--phys);
+}
+.portal-lab-card.is-math .portal-lab-kicker { color: var(--accent); }
+.portal-lab-card h4 {
+  margin: 0;
+  font-family: var(--sans);
+  font-size: 15px;
+  font-weight: 600;
+}
+.portal-lab-card p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--fg-mute);
+  flex: 1;
+}
+.portal-lab-cta {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--fg-soft);
+}
+
+/* --------------------------------------------- Physics Editorial Blocks */
+.ped-box.ped-law {
+  border-left: 3px solid var(--phys);
+  background: var(--phys-soft);
+}
+.ped-box.ped-law .ped-label { color: var(--phys); }
+
+.ped-box.ped-app {
+  border-left: 3px solid var(--accent-3);
+  background: var(--accent-3-soft);
+}
+.ped-box.ped-app .ped-label { color: var(--accent-3); }
+
+.ped-box.ped-summary {
+  border-left: 3px solid var(--accent-4);
+  background: var(--accent-4-soft);
+}
+.ped-box.ped-summary .ped-label { color: var(--accent-4); }
+
+.diff-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.diff-badge.is-basic {
+  background: var(--accent-3-soft);
+  color: var(--accent-3);
+  border: 1px solid var(--accent-3-line);
+}
+.diff-badge.is-undergrad {
+  background: var(--phys-soft);
+  color: var(--phys);
+  border: 1px solid var(--phys-line);
+}
+.diff-badge.is-grad {
+  background: var(--quantum-soft);
+  color: var(--quantum);
+  border: 1px solid var(--quantum-line);
+}
+
+.phys-table-wrap {
+  margin: 24px 0;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg-elev);
+  overflow-x: auto;
+}
+.phys-table-cap {
+  padding: 12px 16px;
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--fg-soft);
+  border-bottom: 1px solid var(--line);
+  background: var(--bg-panel);
+}
+.phys-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.phys-table th {
+  text-align: left;
+  padding: 10px 14px;
+  font-family: var(--sans);
+  font-size: 11.5px;
+  font-weight: 650;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--fg-mute);
+  border-bottom: 1px solid var(--line-strong);
+  background: var(--bg-panel);
+}
+.phys-table td {
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+.phys-table tr:last-child td { border-bottom: 0; }
+.phys-table tr:hover td { background: var(--bg-hover); }
+
+/* ------------------------------------ Physics Parts Grid (16 Parts) */
+.parts-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.part-card {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 22px 24px;
+  background: var(--bg-elev);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  transition: border-color var(--t), box-shadow var(--t);
+}
+.part-card:hover {
+  border-color: var(--line-strong);
+  box-shadow: var(--shadow-md);
+}
+.part-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+.part-num {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--phys);
+}
+.part-track {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: var(--fg-mute);
+}
+.part-card h3 {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 1.32rem;
+  font-weight: 500;
+  line-height: 1.25;
+}
+.part-blurb {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--fg-mute);
+}
+.part-ch-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.part-ch-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: var(--bg-panel);
+  font-family: var(--sans);
+  font-size: 12px;
+  color: var(--fg-soft);
+  transition: all var(--t);
+}
+.part-ch-pill:hover {
+  border-color: var(--phys-line);
+  background: var(--phys-soft);
+  color: var(--phys);
+}
+.part-ch-pill b {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: var(--fg-mute);
+}
+
+/* ---------------------------- Timeline, Constants & Roadmap Atlas */
+.timeline-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.timeline-card {
+  padding: 16px 18px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--bg-elev);
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+.timeline-year {
+  font-family: var(--mono);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--phys);
+  padding: 4px 8px;
+  border-radius: 7px;
+  background: var(--phys-soft);
+  text-align: center;
+}
+.timeline-card h4 {
+  margin: 0 0 4px;
+  font-family: var(--sans);
+  font-size: 15px;
+  font-weight: 600;
+}
+.timeline-card p {
+  margin: 0 0 6px;
+  font-size: 13.5px;
+  color: var(--fg-soft);
+  line-height: 1.5;
+}
+.timeline-impact {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--accent-3);
+}
+
+.roadmap-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.roadmap-stage {
+  padding: 20px 22px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--bg-elev);
+}
+.roadmap-stage h3 {
+  margin: 0 0 6px;
+  font-family: var(--serif);
+  font-size: 1.25rem;
+}
+.roadmap-meta {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--phys);
+  margin-bottom: 10px;
+}
+.mastery-checklist {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 16px;
+}
+.mastery-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--bg-elev);
+  cursor: pointer;
+  transition: border-color var(--t), background var(--t);
+}
+.mastery-item:hover { border-color: var(--line-strong); }
+.mastery-item.checked {
+  border-color: var(--accent-3-line);
+  background: var(--accent-3-soft);
+}
+.mastery-item input { margin-top: 3px; accent-color: var(--accent-3); }
+
+/* Search subject pill */
+.sr-subj {
+  display: inline-block;
+  font-family: var(--mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 1px 6px;
+  border-radius: 4px;
+  margin-right: 6px;
+  background: var(--bg-inset);
+  color: var(--fg-mute);
+}
+.sr-subj.is-math { background: var(--accent-soft); color: var(--accent); }
+.sr-subj.is-physics { background: var(--phys-soft); color: var(--phys); }
+.sr-subj.is-lab { background: var(--accent-3-soft); color: var(--accent-3); }
+
+/* ----------------------------------------------------------- Responsive */
+@media (max-width: 1080px) {
+  .portal-canvas-wrap { grid-template-columns: minmax(0, 1fr); }
+  .portal-stage { height: clamp(380px, 52vh, 480px); }
+  .portal-lab-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 860px) {
+  .subject-grid, .parts-grid, .timeline-grid, .roadmap-grid, .mastery-checklist {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .upcoming-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  .upcoming-grid, .portal-lab-grid { grid-template-columns: minmax(0, 1fr); }
+  .subject-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .portal-hud-bar { flex-direction: column; align-items: stretch; }
+}

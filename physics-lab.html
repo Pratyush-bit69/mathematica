@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f6f7fa">
+<meta name="google-site-verification" content="Qxw7-5E0NWfpiy3Khxi-ZcYpWDLisx03MhShbDnhLH8" />
+<title>Physics Lab — PHYSICA · Education Should Be Free</title>
+<meta name="description" content="Eight interactive physics simulators computed live in the browser: Projectile & Drag, Kepler & General Relativistic Orbits, Driven RLC Resonance, Double-Slit Wave Optics, Electrostatic Fields, Minkowski Spacetime, Quantum Mechanics Explorer, and Thermodynamics.">
+<link rel="canonical" href="https://pratyush-bit69.github.io/mathematica/physics-lab.html">
+<link rel="stylesheet" href="assets/fonts/fonts.css">
+<link rel="stylesheet" href="assets/katex/katex.min.css">
+<link rel="stylesheet" href="assets/css/main.css">
+<link rel="stylesheet" href="assets/css/atelier.css">
+<link rel="stylesheet" href="assets/css/portal.css">
+<link rel="stylesheet" href="assets/css/vanguard.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='6' fill='%231b4d7e'/%3E%3Ctext x='32' y='46' font-size='38' font-family='Georgia,serif' text-anchor='middle' fill='%23f8f5ee'%3E%CF%88%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+
+<header class="nav">
+  <div class="nav-inner">
+    <a class="brand" href="index.html">
+      <span class="brand-mark" style="background:var(--phys);color:var(--bg)">&psi;</span>
+      <span><b>PHYSICA</b> <span class="brand-pill is-phys">Physics Lab</span></span>
+    </a>
+    <nav class="nav-links" aria-label="Primary">
+      <a href="index.html">Portal</a>
+      <a href="physics.html">Physics Home</a>
+      <a href="physics-reader.html">Compendium</a>
+      <a href="physics-lab.html" class="active">Physics Lab</a>
+      <a href="physics-glossary.html">Reference Atlas</a>
+      <a href="lab.html" class="nav-switch is-math">Math Lab →</a>
+    </nav>
+    <div class="nav-tools">
+      <a class="nav-support" href="https://www.buymeachai.in/pratyush" target="_blank" rel="noopener noreferrer" title="Buy Pratyush a chai">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9h11v4.5a5.5 5.5 0 01-5.5 5.5h0A5.5 5.5 0 015 13.5V9z"/><path d="M16 10.5h1.8a2.7 2.7 0 010 5.4H16"/><path d="M4 21h14"/></svg>
+        <span>Buy a chai</span>
+      </a>
+      <button class="search-trigger" data-search-open>
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
+        <span>Search</span><kbd>/</kbd>
+      </button>
+      <button class="icon-btn" data-theme-toggle aria-label="Toggle theme"><span data-theme-icon></span></button>
+    </div>
+  </div>
+</header>
+
+<section class="page-head page-head-compact">
+  <div class="wrap">
+    <div class="eyebrow" style="color:var(--phys)">Interactive Physics Instruments</div>
+    <h1>The Physics Lab</h1>
+    <p class="lede">
+      Eight numerical laboratories running live in your browser — covering kinematics, GR orbits,
+      resonance, spectral optics, electrostatics, Minkowski spacetime, quantum tunneling, and statistical mechanics.
+    </p>
+    <div class="tabs" id="physLabTabs" role="tablist" aria-label="Physics Lab instruments">
+      <button class="tab on" data-tab="projectile" role="tab" aria-selected="true">Projectile &amp; Drag</button>
+      <button class="tab" data-tab="orbits" role="tab" aria-selected="false">Kepler &amp; GR Orbits</button>
+      <button class="tab" data-tab="oscillator" role="tab" aria-selected="false">RLC &amp; Oscillator</button>
+      <button class="tab" data-tab="optics" role="tab" aria-selected="false">Wave Optics</button>
+      <button class="tab" data-tab="fields" role="tab" aria-selected="false">Electrostatics</button>
+      <button class="tab" data-tab="relativity" role="tab" aria-selected="false">Minkowski Relativity</button>
+      <button class="tab" data-tab="quantum" role="tab" aria-selected="false">Quantum Mechanics</button>
+      <button class="tab" data-tab="thermo" role="tab" aria-selected="false">Thermo &amp; Stat Mech</button>
+    </div>
+  </div>
+</section>
+
+<section class="section section-plain" style="padding-top:28px;padding-bottom:52px">
+  <div class="wrap">
+    <div class="lab-grid">
+
+      <!-- 1. PROJECTILE & DRAG -->
+      <div class="tabpane on" data-pane="projectile">
+        <aside class="panel panel-pad">
+          <div class="controls">
+            <div class="ctrl">
+              <label>Launch angle θ <span class="val" id="prAngV">45°</span></label>
+              <input type="range" id="prAng" min="10" max="85" step="1" value="45">
+            </div>
+            <div class="ctrl">
+              <label>Initial speed v₀ <span class="val" id="prV0V">45 m/s</span></label>
+              <input type="range" id="prV0" min="15" max="80" step="1" value="45">
+            </div>
+            <div class="ctrl">
+              <label>Quadratic drag k/m <span class="val" id="prDragV">0.012</span></label>
+              <input type="range" id="prDrag" min="0" max="0.04" step="0.002" value="0.012">
+            </div>
+            <div class="ctrl">
+              <label>Gravity Preset</label>
+              <div class="seg">
+                <button class="chip on" data-pr-g="9.81">Earth (9.81)</button>
+                <button class="chip" data-pr-g="1.62">Moon (1.62)</button>
+                <button class="chip" data-pr-g="3.72">Mars (3.72)</button>
+              </div>
+            </div>
+          </div>
+        </aside>
+        <div class="lab-stage">
+          <canvas class="plot" id="prCanvas" height="460"></canvas>
+          <div class="readout" id="prReadout"></div>
+        </div>
+      </div>
+
+      <!-- 2. KEPLER & GR ORBITS -->
+      <div class="tabpane" data-pane="orbits">
+        <aside class="panel panel-pad">
+          <div class="controls">
+            <div class="ctrl">
+              <label>Speed ratio v / v_circ <span class="val" id="orbVelV">1.15</span></label>
+              <input type="range" id="orbVel" min="0.55" max="1.45" step="0.02" value="1.15">
+            </div>
+            <div class="ctrl">
+              <label>GR Schwarzschild Precession</label>
+              <div class="seg">
+                <button class="chip" id="orbGrToggle">Toggle GR −GML²/(c²r³)</button>
+              </div>
+            </div>
+            <div class="ctrl">
+              <label>GR Strength α_GR <span class="val" id="orbGrV">0.00</span></label>
+              <input type="range" id="orbGr" min="0" max="0.06" step="0.005" value="0">
+            </div>
+            <div class="ctrl">
+              <div class="seg">
+                <button class="btn btn-ghost btn-sm" type="button" id="orbReset">Reset Orbit</button>
+              </div>
+            </div>
+          </div>
+        </aside>
+        <div class="lab-stage">
+          <canvas class="plot" id="orbCanvas" height="460"></canvas>
+          <div class="readout" id="orbReadout"></div>
+        </div>
+      </div>
+
+      <!-- 3. DRIVEN DAMPED OSCILLATOR & RLC RESONANCE -->
+      <div class="tabpane" data-pane="oscillator">
+        <aside class="panel panel-pad">
+          <div class="controls">
+            <div class="ctrl">
+              <label>Natural ω₀ <span class="val" id="oscW0V">3.0 rad/s</span></label>
+              <input type="range" id="oscW0" min="1.5" max="6.0" step="0.1" value="3.0">
+            </div>
+            <div class="ctrl">
+              <label>Damping ζ <span class="val" id="oscZetaV">0.12</span></label>
+              <input type="range" id="oscZeta" min="0.03" max="1.20" step="0.01" value="0.12">
+            </div>
+            <div class="ctrl">
+              <label>Drive frequency ω_d <span class="val" id="oscWdV">2.8 rad/s</span></label>
+              <input type="range" id="oscWd" min="0.5" max="7.0" step="0.1" value="2.8">
+            </div>
+          </div>
+        </aside>
+        <div class="lab-stage">
+          <canvas class="plot" id="oscCanvas" height="460"></canvas>
+          <div class="readout" id="oscReadout"></div>
+        </div>
+      </div>
+
+      <!-- 4. WAVE OPTICS: DOUBLE-SLIT & GRATING -->
+      <div class="tabpane" data-pane="optics">
+        <aside class="panel panel-pad">
+          <div class="controls">
+            <div class="ctrl">
+              <label>Wavelength λ <span class="val" id="optLamV">532 nm</span></label>
+              <input type="range" id="optLam" min="380" max="740" step="5" value="532">
+            </div>
+            <div class="ctrl">
+              <label>Slit separation d <span class="val" id="optDV">40 µm</span></label>
+              <input type="range" id="optD" min="15" max="80" step="1" value="40">
+            </div>
+            <div class="ctrl">
+              <label>Slit width a <span class="val" id="optAV">10 µm</span></label>
+              <input type="range" id="optA" min="3" max="25" step="1" value="10">
+            </div>
+            <div class="ctrl">
+              <label>Number of slits N <span class="val" id="optNV">2</span></label>
+              <input type="range" id="optN" min="1" max="8" step="1" value="2">
+            </div>
+          </div>
+        </aside>
+        <div class="lab-stage">
+          <canvas class="plot" id="optCanvas" height="460"></canvas>
+          <div class="readout" id="optReadout"></div>
+        </div>
+      </div>
+
+      <!-- 5. ELECTROSTATIC FIELDS & EQUIPOTENTIALS -->
+      <div class="tabpane" data-pane="fields">
+        <aside class="panel panel-pad">
+          <div class="controls">
+            <div class="ctrl">
+              <label>Configuration Preset</label>
+              <div class="seg">
+                <button class="chip on" data-fld-preset="dipole">Dipole (+q, −q)</button>
+                <button class="chip" data-fld-preset="like">Repulsion (+q, +q)</button>
+                <button class="chip" data-fld-preset="quad">Quadrupole</button>
+              </div>
+            </div>
+            <div class="ctrl">
+              <label>Add Charge (click canvas)</label>
+              <div class="seg">
+                <button class="chip on" data-fld-sign="1">+1 Charge</button>
+                <button class="chip" data-fld-sign="-1">−1 Charge</button>
+              </div>
+              <div class="hint">Click on the canvas to drop a charge, or move cursor to probe E(x,y) and V(x,y).</div>
+            </div>
+          </div>
+        </aside>
+        <div class="lab-stage">
+          <canvas class="plot" id="fldCanvas" height="460"></canvas>
+          <div class="readout" id="fldReadout"></div>
+        </div>
+      </div>
+
+      <!-- 6. SPECIAL RELATIVITY & MINKOWSKI SPACETIME -->
+      <div class="tabpane" data-pane="relativity">
+        <aside class="panel panel-pad">
+          <div class="controls">
+            <div class="ctrl">
+              <label>Boost velocity β = v/c <span class="val" id="relBetaV">0.60</span></label>
+              <input type="range" id="relBeta" min="-0.90" max="0.90" step="0.02" value="0.60">
+            </div>
+            <div class="ctrl">
+              <label>Overlays</label>
+              <div class="seg">
+                <button class="chip on" id="relHyperBtn">Invariant Hyperbolas</button>
+                <button class="chip on" id="relConeBtn">Light Cone</button>
+              </div>
+            </div>
+          </div>
+        </aside>
+        <div class="lab-stage">
+          <canvas class="plot" id="relCanvas" height="460"></canvas>
+          <div class="readout" id="relReadout"></div>
+        </div>
+      </div>
+
+      <!-- 7. QUANTUM MECHANICS EXPLORER -->
+      <div class="tabpane" data-pane="quantum">
+        <aside class="panel panel-pad">
+          <div class="controls">
+            <div class="ctrl">
+              <label>Quantum System</label>
+              <div class="seg">
+                <button class="chip on" data-qm-mode="tunnel">Barrier Tunneling</button>
+                <button class="chip" data-qm-mode="qho">Harmonic Oscillator</button>
+                <button class="chip" data-qm-mode="hydrogen">Hydrogen Orbitals</button>
+              </div>
+            </div>
+            <div class="ctrl" id="qmParamCtrl">
+              <label id="qmParamLabel">Energy E / V₀ <span class="val" id="qmParamV">0.75</span></label>
+              <input type="range" id="qmParam" min="0.15" max="2.0" step="0.05" value="0.75">
+            </div>
+            <div class="ctrl" id="qmSubCtrl">
+              <label id="qmSubLabel">Barrier Width L <span class="val" id="qmSubV">1.8</span></label>
+              <input type="range" id="qmSub" min="0.5" max="4.0" step="0.1" value="1.8">
+            </div>
+          </div>
+        </aside>
+        <div class="lab-stage">
+          <canvas class="plot" id="qmCanvas" height="460"></canvas>
+          <div class="readout" id="qmReadout"></div>
+        </div>
+      </div>
+
+      <!-- 8. THERMODYNAMICS & STATISTICAL MECHANICS -->
+      <div class="tabpane" data-pane="thermo">
+        <aside class="panel panel-pad">
+          <div class="controls">
+            <div class="ctrl">
+              <label>Statistical Mode</label>
+              <div class="seg">
+                <button class="chip on" data-th-mode="mb">Maxwell–Boltzmann</button>
+                <button class="chip" data-th-mode="carnot">Carnot (P, V) Cycle</button>
+                <button class="chip" data-th-mode="qgas">FD vs. BE Gases</button>
+              </div>
+            </div>
+            <div class="ctrl">
+              <label id="thTempLabel">Temperature T <span class="val" id="thTempV">300 K</span></label>
+              <input type="range" id="thTemp" min="80" max="1200" step="20" value="300">
+            </div>
+          </div>
+        </aside>
+        <div class="lab-stage">
+          <canvas class="plot" id="thCanvas" height="460"></canvas>
+          <div class="readout" id="thReadout"></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<section class="support-band" aria-labelledby="supportTitle">
+  <div class="wrap">
+    <div class="support-inner">
+      <div class="support-icon" aria-hidden="true">
+        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M11 19h21v9.5A10.5 10.5 0 0119.5 39h-1A10.5 10.5 0 018 28.5V19z"/><path d="M32 21.5h3.2a5.3 5.3 0 010 10.6H32"/><path d="M7 43h30"/><path d="M17 13.5c0-2 2-2.8 2-4.8M24 13.5c0-2 2-2.8 2-4.8"/></svg>
+      </div>
+      <div class="support-copy">
+        <div class="eyebrow">Keep Education Free</div>
+        <h2 id="supportTitle">Buy Pratyush a chai</h2>
+        <p>Support open-access physics simulations, textbooks, and interactive laboratories with a cup of chai.</p>
+      </div>
+      <a class="btn btn-support" href="https://www.buymeachai.in/pratyush" target="_blank" rel="noopener noreferrer">
+        Buy a chai ↗
+      </a>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="foot-bottom" style="margin:0;border:0;padding-top:0">
+      <span>PHYSICA Interactive Lab — 8 live numerical physics instruments in pure JavaScript.</span>
+      <span><a class="link" href="physics-reader.html">Return to Compendium Reader →</a></span>
+    </div>
+  </div>
+</footer>
+
+<div class="modal" id="searchModal">
+  <div class="modal-box">
+    <div class="modal-input">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
+      <input id="searchInput" type="text" placeholder="Search 63 Physics chapters, 32 plates, Fundamental Laws &amp; Glossary…" autocomplete="off" spellcheck="false">
+      <button class="icon-btn" data-search-close aria-label="Close">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="modal-results" id="searchResults" aria-live="polite"></div>
+    <div class="modal-foot">
+      <span><kbd>↑</kbd><kbd>↓</kbd> navigate</span>
+      <span><kbd>↵</kbd> open</span>
+      <span><kbd>esc</kbd> close</span>
+      <span style="margin-left:auto" id="searchFoot"></span>
+    </div>
+  </div>
+</div>
+
+<script src="assets/katex/katex.min.js"></script>
+<script src="assets/data/physics-treatise.js"></script>
+<script src="assets/data/physics-glossary.js"></script>
+<script src="assets/js/app.js"></script>
+<script src="assets/js/physics-lab.js"></script>
+<script src="assets/js/motion.js"></script>
+</body>
+</html>
