@@ -1,0 +1,24 @@
+name: Validate TeX & Assets
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Validate Mathematics KaTeX spans
+        run: node build/validate_tex.js
+      - name: Validate Physics KaTeX spans
+        run: node build/validate_physics_tex.js
+      - name: Syntax-check JavaScript assets
+        run: |
+          for f in assets/js/*.js; do
+            node --check "$f"
+          done

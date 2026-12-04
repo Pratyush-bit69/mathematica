@@ -16,7 +16,7 @@ from playwright.sync_api import sync_playwright
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 OUT_DIR = os.path.join(ROOT, "assets", "pdf")
-OUT_PDF = os.path.join(OUT_DIR, "MATHEMATICA_Complete_Treatise.pdf")
+OUT_PDF = os.path.join(OUT_DIR, "TheUnabridgedEncyclopediaofMathematics.pdf")
 HTML_PATH = "/tmp/mathematica_book_print.html"
 KA_TASK = "/tmp/mathematica_book_prerender.js"
 

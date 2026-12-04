@@ -858,9 +858,9 @@
     if (cardStart) {
       revealHash(location.hash);
     } else if (/^#ch\d+-/.test(location.hash)) {
-      const target = location.hash;
+      const targetId = location.hash.slice(1);
       setTimeout(function () {
-        const el = document.querySelector(target);
+        const el = document.getElementById(targetId);
         if (el) scrollInstant(el);
       }, 80);
     }
